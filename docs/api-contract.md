@@ -353,42 +353,69 @@ Auth bodies: e-mail 256, name 200, passwords 128 (login included), tokens 256,
 
 ## Error shape
 
-Errors raised by the API's own code return `{ "error": "<message>" }` (produced
-by a central middleware). Two exceptions are listed below the status codes.
-`400` validation, `401` unauthenticated/dead session, `403`
-`email_not_verified` / `demo_account_readonly`, `404` not found,
-`409` conflict (non-draft edit/delete, delete of a reopened draft that owns a
-number, forbidden status transition, finalize with incomplete tax profile or
-missing service date, cancel of a non-Finalized invoice, reopen of a
-Paid/Cancelled/Cancellation invoice, email already registered), `413` body
-over 2 MB, `429` rate-limited (empty body).
+Every error response is JSON `{ "error": "<message>" }` — whichever part of the
+API rejects the request. `error` is a human-readable English sentence, or a
+stable code where the client has to branch on it: `email_not_verified`,
+`demo_account_readonly`, `invalid_or_expired_token`, `invalid_current_password`,
+`validation_failed`. Match on the codes only; sentences may be reworded.
 
-Exceptions — read `error` defensively and fall back to a generic message:
+| Status | When | `error` |
+|---|---|---|
+| `400` | rule violated in the service layer | sentence, or `invalid_or_expired_token` / `invalid_current_password` |
+| `400` | validation or binding failed (see below) | `validation_failed` |
+| `401` | wrong credentials, dead refresh token | `Invalid credentials.` / `Invalid or expired refresh token.` |
+| `401` | missing, expired or invalid Bearer token; deleted account | `Unauthorized.` |
+| `403` | | `email_not_verified` / `demo_account_readonly` / `Forbidden.` |
+| `404` | resource not found; unknown route; `id` that is not a GUID | sentence / `Not found.` |
+| `405` | wrong HTTP method | `Method not allowed.` |
+| `409` | conflict (non-draft edit/delete, delete of a reopened draft that owns a number, forbidden status transition, finalize with incomplete tax profile or missing service date, cancel of a non-Finalized invoice, reopen of a Paid/Cancelled/Cancellation invoice, email already registered) | sentence |
+| `413` | body over 2 MB | `Request body too large.` |
+| `415` | body not sent as `application/json` | `Unsupported media type.` |
+| `429` | rate-limited (no `Retry-After` header) | `Too many requests.` |
+| `500` | unexpected failure — details only in the server log | `An unexpected error occurred.` |
 
-- A body that fails **model validation** (the limits above, a missing required
-  field, a malformed e-mail) is rejected by ASP.NET Core before it reaches the
-  service layer and comes back as its default problem-details object —
-  `{ type, title, status, errors: { <Field>: [<message>] } }`.
-- **Empty body:** the `401` for a missing, expired or invalid Bearer token
-  (answered by the JWT middleware; the `401`s of `login` and `refresh` do carry
-  `{ error }`) and every `429`.
+**Validation errors** — a body or query that fails validation or binding (the
+limits above, a missing required field, a malformed e-mail, malformed JSON, a
+wrong JSON type, an unknown enum value, a non-numeric `page`) additionally
+carries the offending fields:
+
+```json
+{
+  "error": "validation_failed",
+  "errors": { "lineItems[0].quantity": ["<message>"] }
+}
+```
+
+Keys are the names the client sent: the camelCase JSON path of the field
+(`email`, `lineItems[0].quantity`), the query parameter name (`page`), or `$`
+for the body as a whole (empty or unreadable body). Values are English
+messages; for unreadable JSON the message is the generic
+`The input was not valid.`. `errors` only exists on `validation_failed`.
+
+There is no problem-details object (`type`/`title`/`status`/`traceId`) and no
+empty error body any more.
+
+> Applies from invoice-api PR #8 (`fix/uniform-error-shape`). Before it,
+> validation errors came back as ASP.NET's problem-details object and the
+> middleware `401` and every `429` had an empty body. `openapi.json` and the
+> generated types still describe the old shape until `npm run api:types` has
+> been run against a backend that includes that change.
 
 ---
 
-## Pending: invoice-api PR #7 (not on `main` yet)
-
-Open backend pull request `chore/quality-sweep`. Until it is merged, `main`
-behaves as described above; afterwards:
+## Input handling
 
 - `GET /api/invoices`: `page` below 1 is treated as 1 and very large values
   are capped.
 - Create/update round on input: `quantity` to 4 decimals, `unitPrice` to 2,
   `taxRate` to 4 — what the response echoes is what is stored.
+- Amounts in cents (line total, tax, invoice total) are rounded commercially:
+  an exact half cent rounds away from zero (0.825 → 0.83).
 - `lineItems[].displayMode` outside `AsEntered | FlatRate` (e.g. a bare
   integer) → 400.
 - `register`, `login`, `forgot-password`, `resend-verification` trim the
   e-mail address.
-- `PATCH /api/auth/me`: a whitespace-only `name` → 400 as well.
+- `PATCH /api/auth/me`: an empty or whitespace-only `name` → 400.
 - Stats `from`/`to`: a plain date (`2026-12-08`) is taken as that calendar day;
   only values with an offset are converted to their UTC day.
 
