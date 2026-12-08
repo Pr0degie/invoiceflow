@@ -35,7 +35,7 @@ real domain logic, real deployment, no shortcuts.
 │  Frontend (this repo)   │         │  invoice-api             │
 │                         │         │  (separate repository)   │
 │  • Next.js 16           │ ◄─────► │                          │
-│  • NextAuth.js v5       │  HTTPS  │  • ASP.NET Core 8        │
+│  • NextAuth.js v5       │  HTTPS  │  • ASP.NET Core 10       │
 │  • TanStack Query       │  + JWT  │  • PostgreSQL + EF Core  │
 │  • Typed API client     │         │  • QuestPDF              │
 │  • i18n (EN + DE)       │         │  • JWT auth              │
@@ -91,18 +91,24 @@ This is a **finance UI**, not a generic SaaS dashboard. That means:
 
 ## Local development
 
+Prerequisites: Node.js 24 (see `.nvmrc`) and Docker for the backend.
+
 ```bash
-# 1. Backend — in ../invoice-api/
-docker compose up
+# 1. Backend — clone https://github.com/Pr0degie/invoice-api next to this repo
+cd invoice-api
+docker compose up          # API + PostgreSQL on http://localhost:8080
 
 # 2. Frontend — in this repo
 npm install
 cp .env.example .env
-# Edit .env: set AUTH_SECRET=$(openssl rand -base64 32)
+# Edit .env: set AUTH_SECRET to the output of `openssl rand -base64 32`
 npm run dev
 ```
 
 Frontend runs at `http://localhost:3000`. Full env reference: `.env.example`.
+
+**Demo login:** `demo@invoiceflow.app` / `DemoPass123!` — the backend seeds this
+account with sample invoices on its first start in development.
 
 ### Scripts
 
@@ -112,6 +118,7 @@ Frontend runs at `http://localhost:3000`. Full env reference: `.env.example`.
 | `npm run build` | Production build |
 | `npm run lint` | ESLint check |
 | `npm run typecheck` | TypeScript check |
+| `npm test` | Unit tests (Node's built-in test runner) |
 | `npm run api:types` | Regenerate TS types from `openapi.json` |
 
 ## What this project deliberately does NOT have
@@ -133,22 +140,25 @@ faked in the UI.
 ## Repository structure
 
 ```
-invoiceflow-frontend/
+invoiceflow/
 ├── src/
 │   ├── app/              # Next.js App Router routes
-│   │   ├── [locale]/     # i18n route group
-│   │   └── api/          # NextAuth handlers
+│   │   ├── [locale]/     # Localized pages (landing, auth, app)
+│   │   └── api/          # NextAuth handlers + auth proxy to invoice-api
 │   ├── components/       # UI components
 │   ├── i18n/             # next-intl routing + navigation
-│   └── lib/
-│       ├── api/          # Typed API client + hooks
-│       ├── i18n/         # Formatters
-│       ├── schemas/      # Zod schemas
-│       └── tax-profile.ts # Sender tax profile helper
+│   ├── lib/
+│   │   ├── api/          # Typed API client + hooks
+│   │   ├── auth/         # Session, token refresh, client IP forwarding
+│   │   ├── i18n/         # Formatters
+│   │   ├── schemas/      # Zod schemas
+│   │   └── tax-profile.ts # Sender tax profile helper
+│   └── proxy.ts          # Routing + auth gate (Next.js 16 middleware)
 ├── messages/             # i18n translations (en, de)
 ├── docs/                 # API contract, auth, i18n, branding, state management
-├── invoiceflow-pack-en/  # Build prompts + UI reference screenshots
+├── mcp/                  # MCP server: invoice drafts from Tempo worklogs
 ├── CLAUDE.md             # Working agreement + design brief
+├── Dockerfile            # Production image (standalone Next.js server)
 └── openapi.json          # API spec (source for type generation)
 ```
 
