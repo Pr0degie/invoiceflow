@@ -137,7 +137,6 @@ Need a decision from Tobias before any code:
 - [ ] **Currencies:** the form offers USD/CHF, the XRechnung always says EUR —
       and every amount in the UI is formatted as EUR (`useFormatCurrency`),
       whatever the invoice's currency.
-- [ ] **No LICENSE file** — both READMEs link to one and call the project MIT.
 - [ ] **Public URL:** the canonical/hreflang links are hardcoded to
       `invoiceflow.dev` (`src/app/[locale]/layout.tsx`) and `metadataBase` is
       unset, so Open Graph image URLs resolve against `localhost:3000`.
