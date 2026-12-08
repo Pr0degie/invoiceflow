@@ -14,7 +14,8 @@
     "nav": {
       "features": "Features",
       "pricing": "Pricing",
-      "docs": "Docs"
+      "docs": "Docs",
+      "openMenu": "Open menu"
     }
   },
   "landing": {
@@ -356,6 +357,7 @@
       "retry": "Try again"
     },
     "detail": {
+      "breadcrumb": "Breadcrumb",
       "downloading": "Generating…",
       "downloadingXml": "Generating…",
       "xmlLegacyDisabled": "This invoice was created before E-Rechnung support and has no structured recipient data, so no XRechnung can be generated.",
@@ -434,6 +436,7 @@
         "currency": "Currency",
         "taxRate": "Tax rate",
         "notes": "Notes (optional)",
+        "notesPlaceholder": "Payment due within 14 days of invoice date.",
         "servicePerformed": "Service rendered (Leistungsdatum)",
         "serviceModeDate": "Single date",
         "serviceModePeriod": "Period",
@@ -517,6 +520,19 @@
       "loading": "Loading PDF…",
       "error": "PDF preview could not be loaded."
     },
+    "mutationErrors": {
+      "create": "Invoice could not be created.",
+      "save": "Invoice could not be saved.",
+      "saveNotDraft": "Only draft invoices can be edited.",
+      "delete": "Invoice could not be deleted.",
+      "deleteNotDraft": "Only draft invoices can be deleted.",
+      "status": "Status could not be updated.",
+      "finalize": "Invoice could not be finalized.",
+      "reopen": "Invoice could not be reopened.",
+      "cancel": "Invoice could not be cancelled.",
+      "downloadPdf": "PDF could not be downloaded.",
+      "downloadXml": "E-Rechnung (XML) could not be downloaded."
+    },
     "reopen": {
       "title": "Reopen invoice {number}?",
       "description": "This lifts the legal fixation (GoBD): the invoice returns to draft and becomes editable again. It keeps its invoice number — finalizing it again reuses the same number and replaces the archived PDF. The reopening is recorded in the audit trail.",
@@ -539,6 +555,7 @@
   },
   "app": {
     "nav": {
+      "openNavigation": "Open navigation",
       "overview": "Overview",
       "invoices": "Invoices",
       "settings": "Settings",
@@ -553,7 +570,8 @@
     "theme": {
       "light": "Light",
       "dark": "Dark",
-      "system": "System"
+      "system": "System",
+      "toggle": "Toggle theme"
     },
     "pages": {
       "overview": "Overview",

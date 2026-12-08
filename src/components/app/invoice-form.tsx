@@ -1078,7 +1078,7 @@ function InvoiceForm(props: Props) {
             <Textarea
               {...register("notes")}
               rows={3}
-              placeholder="Payment due within 14 days of invoice date."
+              placeholder={tf("fields.notesPlaceholder")}
             />
           </FieldWrapper>
         </FormSection>

@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
@@ -26,6 +27,11 @@ function throwOnError(
   error: unknown
 ) {
   if (error) throw new ApiError(result.response.status, error);
+}
+
+// Fallback texts for failed mutations, in the user's language.
+function useErrorMessages() {
+  return useTranslations("invoices.mutationErrors");
 }
 
 // GET /api/invoices is paginated server-side (pageSize max 100, no total
@@ -72,6 +78,7 @@ export function useInvoice(id: string) {
 }
 
 export function useCreateInvoice() {
+  const tErr = useErrorMessages();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -87,12 +94,13 @@ export function useCreateInvoice() {
       queryClient.invalidateQueries({ queryKey: ["stats"] });
     },
     onError: () => {
-      toast.error("Invoice could not be created.");
+      toast.error(tErr("create"));
     },
   });
 }
 
 export function useUpdateInvoiceStatus() {
+  const tErr = useErrorMessages();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -125,7 +133,7 @@ export function useUpdateInvoiceStatus() {
       if (ctx?.previous) {
         queryClient.setQueryData(queryKeys.invoices.detail(id), ctx.previous);
       }
-      toast.error("Status could not be updated.");
+      toast.error(tErr("status"));
     },
     onSettled: (_data, _err, { id }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.invoices.detail(id) });
@@ -138,6 +146,7 @@ export function useUpdateInvoiceStatus() {
 // Finalization assigns the sequential number, freezes the invoice, and archives
 // its PDF — no optimistic update, the server response is the source of truth.
 export function useFinalizeInvoice() {
+  const tErr = useErrorMessages();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -161,7 +170,7 @@ export function useFinalizeInvoice() {
       // service date) — surface it instead of a generic line.
       const body =
         err instanceof ApiError ? (err.body as { error?: string } | null) : null;
-      toast.error(body?.error ?? "Invoice could not be finalized.");
+      toast.error(body?.error ?? tErr("finalize"));
     },
   });
 }
@@ -170,6 +179,7 @@ export function useFinalizeInvoice() {
 // yet — resets Finalized → Draft. The invoice keeps its number; re-finalizing
 // reuses it. No optimistic update: the server enforces the guards (400/409).
 export function useReopenInvoice() {
+  const tErr = useErrorMessages();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -188,7 +198,7 @@ export function useReopenInvoice() {
     onError: (err) => {
       const body =
         err instanceof ApiError ? (err.body as { error?: string } | null) : null;
-      toast.error(body?.error ?? "Invoice could not be reopened.");
+      toast.error(body?.error ?? tErr("reopen"));
     },
   });
 }
@@ -196,6 +206,7 @@ export function useReopenInvoice() {
 // Storno: issues a reversing Cancellation invoice and sets the original to
 // Cancelled. Returns the Stornorechnung.
 export function useCancelInvoice() {
+  const tErr = useErrorMessages();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -214,12 +225,13 @@ export function useCancelInvoice() {
     onError: (err) => {
       const body =
         err instanceof ApiError ? (err.body as { error?: string } | null) : null;
-      toast.error(body?.error ?? "Invoice could not be cancelled.");
+      toast.error(body?.error ?? tErr("cancel"));
     },
   });
 }
 
 export function useDeleteInvoice() {
+  const tErr = useErrorMessages();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -236,14 +248,15 @@ export function useDeleteInvoice() {
     onError: (err) => {
       const msg =
         err instanceof ApiError && err.isConflict
-          ? "Only draft invoices can be deleted."
-          : "Invoice could not be deleted.";
+          ? tErr("deleteNotDraft")
+          : tErr("delete");
       toast.error(msg);
     },
   });
 }
 
 export function useUpdateInvoice() {
+  const tErr = useErrorMessages();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -269,14 +282,15 @@ export function useUpdateInvoice() {
     onError: (err) => {
       const msg =
         err instanceof ApiError && err.isConflict
-          ? "Only draft invoices can be edited."
-          : "Invoice could not be saved.";
+          ? tErr("saveNotDraft")
+          : tErr("save");
       toast.error(msg);
     },
   });
 }
 
 export function useDownloadInvoicePdf() {
+  const tErr = useErrorMessages();
   return useMutation({
     mutationFn: async ({ id, number }: { id: string; number: string | null | undefined }) => {
       // Auth happens in the proxy — the browser only sends the session cookie.
@@ -292,12 +306,13 @@ export function useDownloadInvoicePdf() {
       URL.revokeObjectURL(url);
     },
     onError: () => {
-      toast.error("PDF could not be downloaded.");
+      toast.error(tErr("downloadPdf"));
     },
   });
 }
 
 export function useDownloadInvoiceXml() {
+  const tErr = useErrorMessages();
   return useMutation({
     mutationFn: async ({ id, number }: { id: string; number: string | null | undefined }) => {
       const response = await fetch(`/api/backend/api/invoices/${id}/xml`);
@@ -312,7 +327,7 @@ export function useDownloadInvoiceXml() {
       URL.revokeObjectURL(url);
     },
     onError: () => {
-      toast.error("E-Rechnung (XML) could not be downloaded.");
+      toast.error(tErr("downloadXml"));
     },
   });
 }

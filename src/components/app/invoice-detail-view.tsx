@@ -203,7 +203,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
     <div className="space-y-6">
       {/* Breadcrumb */}
       <nav
-        aria-label="breadcrumb"
+        aria-label={t("detail.breadcrumb")}
         className="flex items-center gap-1.5 text-sm text-muted-foreground print:hidden"
       >
         <Link
