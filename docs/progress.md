@@ -4,6 +4,34 @@ Newest first. One entry per prompt/work package.
 
 ---
 
+## 2026-12-08 — API types for the uniform error shape (no visual changes)
+
+**Types.** `openapi.json` refreshed from the running local invoice-api
+(804b8b6, uniform error shape) as `docs/api-contract.md` describes, then
+`npm run api:types`. All 35 error responses reference
+`ErrorResponse { error?: string | null }` instead of `ProblemDetails`; the
+`ProblemDetails` schema is gone, nothing else changed. tsc, lint, 31/31 tests
+and build green.
+
+**Gap, not fixed.** Validation 400s carry
+`{ error: "validation_failed", errors: { field: [messages] } }`, but the
+spec's `ErrorResponse` has only `error` — there is no generated type for
+`errors`.
+
+**`next dev` and CLAUDE.md.** When it detects an AI agent, `next dev` adds a
+managed `nextjs-agent-rules` block to `CLAUDE.md`
+(`next/dist/server/lib/generate-agent-files.js`). Discarded today; it can come
+back.
+
+**GitHub.** Merged branches `chore/quality-sweep`, `chore/eslint-flat-config`
+and `docs/error-shape-contract` deleted (each fully in main). PR #12–#14: the
+tool-generated footer is gone from the descriptions.
+
+**Coolify.** The repo has no GitHub webhooks and no GitHub deployments; whether
+Coolify auto-deploys from main is unverified.
+
+---
+
 ## 2026-12-08 — ESLint 10 + flat config (no visual changes)
 
 **Why.** ESLint 8 has been end-of-life since 2024-10 and was behind the last
