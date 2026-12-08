@@ -1,6 +1,6 @@
 # API Contract — SOURCE OF TRUTH
 
-Backend: `invoice-api` (.NET 8 / ASP.NET Core). Separate repo at `../invoice-api/`.
+Backend: `invoice-api` (ASP.NET Core 10). Separate repo at `../invoice-api/`.
 
 **Never invent fields or endpoints. If it's not listed here, ask — don't fake it.**
 
@@ -49,6 +49,12 @@ DELETE /api/auth/me                                                      → 204
 POST   /api/auth/change-password       { currentPassword, newPassword }  → 204 | 403 demo_account_readonly
 POST   /api/auth/logout                { refreshToken }                  → 204
 ```
+
+`DELETE /api/auth/me` answers `204` in both of its cases: an account without
+numbered invoices is deleted outright (drafts and refresh tokens with it); one
+that owns numbered invoices is anonymized instead, and the invoices with their
+archived PDF/XML stay for the retention period (§ 147 AO, ADR 0005 in
+invoice-api). Either way the session is dead afterwards (`401`).
 
 `AuthResponse`: `{ token, refreshToken, expiresAt, user: UserDto }`
 `MessageResponse`: `{ message: string }` (German, human-readable — safe to show as-is)
@@ -121,15 +127,33 @@ interface UserDto {
 ```
 
 `PATCH /api/auth/me` semantics per field: **null/absent = unchanged, `""` = clear**.
-IBAN is normalized (spaces stripped, uppercased) and format-validated → 400.
+`id`, `email` and `createdAt` are not editable. IBAN is normalized (spaces
+stripped, uppercased) and format-validated → 400.
+
+Max lengths (→ 400 beyond): `name` 2–200, `defaultSenderName` 200,
+`defaultSenderAddress` 200, `taxNumber` 50, `vatId` 20, `street` 200,
+`postalCode` 20, `city` 100, `country` 100, `phone` 30, `iban` 34, `bic` 11,
+`bankName` 100.
 
 Refresh tokens are single-use (rotated on every refresh) with a **60 s grace
 window**: re-sending a token rotated <60 s ago returns the *same* successor
 tokens (concurrent-refresh safe). Reuse **after** 60 s revokes all of the
-user's refresh tokens (theft signal) → 401. All `/api/auth/*` write endpoints —
-`register`, `login`, `refresh`, `logout`, `change-password`, `forgot-password`,
-`reset-password`, `verify-email`, `resend-verification` — are rate-limited per IP
-(5/min) → 429 when exceeded.
+user's refresh tokens (theft signal) → 401.
+
+### Rate limits
+
+Fixed one-minute windows, `429` when exceeded:
+
+| Endpoints | Limit | Bucket |
+|---|---|---|
+| `register`, `login`, `change-password`, `forgot-password`, `reset-password`, `verify-email`, `resend-verification` | 5 / min | client IP |
+| `refresh`, `logout` | 60 / min | client IP |
+| everything under `/api/invoices` | 100 / min | user |
+
+`GET`/`PATCH`/`DELETE /api/auth/me` carry no limit of their own. The client IP
+is taken from `X-Forwarded-For`, which the API only trusts from private-network
+peers — the frontend forwards it on every server-side auth call
+(`src/lib/auth/client-ip.ts`).
 
 ---
 
@@ -211,6 +235,8 @@ GET    /api/invoices/{id}/xml           → application/xml (binary; E-Rechnung)
 
 ```
 GET /api/invoices/stats?from=<iso>&to=<iso>
+  Both optional: to defaults to today, from to one year before today.
+  from > to → 400. A range longer than 5 years is cut to the 5 years before to.
 → {
     totalOutstanding: number,     // Finalized (unpaid); Cancellation invoices excluded
     totalPaid: number,
@@ -242,6 +268,7 @@ interface LineItem {
   unit: LineItemUnit;
   unitPrice: number;
   total: number;         // computed server-side; field is "total" not "lineTotal"
+  displayMode: "AsEntered" | "FlatRate";  // see lineItems below; default AsEntered
 }
 
 interface Invoice {
@@ -283,7 +310,7 @@ interface Invoice {
   serviceDate: string | null;
   servicePeriodStart: string | null;
   servicePeriodEnd: string | null;
-  paidAt: string | null;
+  paidAt: string | null; // "YYYY-MM-DD"
   notes: string | null;
   // Storno cross-references:
   cancellationOfId: string | null;      // on Cancellation invoices: the original's id
@@ -323,12 +350,19 @@ Auth bodies: e-mail 256, name 200, passwords 128 (login included), tokens 256,
 
 All 4xx errors return `{ "error": "<message>" }` (unchanged by the 2026-07
 hardening pass — errors are now produced by a central middleware, same shape).
-`400` validation, `401` unauthenticated/dead session, `404` not found,
+`400` validation, `401` unauthenticated/dead session, `403`
+`email_not_verified` / `demo_account_readonly`, `404` not found,
 `409` conflict (non-draft edit/delete, delete of a reopened draft that owns a
 number, forbidden status transition, finalize with incomplete tax profile or
 missing service date, cancel of a non-Finalized invoice, reopen of a
 Paid/Cancelled/Cancellation invoice, email already registered), `413` body
-over 2 MB, `429` rate-limited.
+over 2 MB, `429` rate-limited (empty body).
+
+Exception: a body that fails **model validation** (the limits above, a missing
+required field, a malformed e-mail) is rejected by ASP.NET Core before it
+reaches the service layer and comes back as its default problem-details
+object — `{ type, title, status, errors: { <Field>: [<message>] } }` — not as
+`{ error }`. Read `error` defensively and fall back to a generic message.
 
 ---
 
