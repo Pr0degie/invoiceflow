@@ -4,6 +4,34 @@ Newest first. One entry per prompt/work package.
 
 ---
 
+## 2026-12-08 — Quality sweep (no visual changes)
+
+**Dependencies.** `npm audit --omit=dev` was red on main (next 16.3.6, zod,
+source-map-js) and so was the `mcp/` audit — both CI gates would have failed
+on the next run. next 16.5.1, zod 4.6.7, `@modelcontextprotocol/sdk` 1.32.2
+via `npm audit fix` (no majors). `motion` and `autoprefixer` were unused and
+are gone. The braces advisory is no longer reported; the dev-tooling audit
+gates again. What is left are 5 moderate findings behind eslint 8.
+
+**Stale dates in the invoice form.** Today / +14 / +30 were module constants,
+so a tab open past midnight kept yesterday as issue date. Now read per use
+(`src/lib/dates.ts`).
+
+**i18n.** The mutation hooks toasted hardcoded English; four aria-labels and
+the notes placeholder were hardcoded too. All through next-intl now, plus a
+test that keeps `en.json` and `de.json` in step.
+
+**Docs.** `api-contract.md` checked against the invoice-api controllers and
+DTOs: rate-limit buckets were wrong (refresh/logout are 60/min), profile field
+limits, account deletion, stats defaults and the model-validation error shape
+were missing. `openapi.json` matches the backend's routes and schemas. READMEs:
+setup steps that work, demo login, same content in both languages.
+
+**Not done, needs a decision** — see `CLAUDE.md` §8: LICENSE file, public URL
+for canonical/Open Graph, currency display.
+
+---
+
 ## 2026-10-04 — Deploy-readiness code fixes + 18b screenshots (both repos)
 
 **Refresh only where the cookie can be written.** Server components refreshed
