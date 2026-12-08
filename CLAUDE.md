@@ -11,7 +11,7 @@ Sections §4–§7 are non-negotiable — deviations get the work rejected.
 Simultaneously a portfolio project for Tobias (freelance dev, DACH market).
 Two audiences: end-users who manage invoices; Malt.de / GitHub visitors evaluating Tobias.
 
-Stack: Next.js 16.2 App Router · Tailwind CSS · shadcn/ui · next-intl · TanStack Query · NextAuth v5 · Sonner
+Stack: Next.js 16 App Router · Tailwind CSS · shadcn/ui · next-intl · TanStack Query · NextAuth v5 · Sonner
 
 ### Repos
 
