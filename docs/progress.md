@@ -4,6 +4,47 @@ Newest first. One entry per prompt/work package.
 
 ---
 
+## 2026-12-08 — ESLint 10 + flat config (no visual changes)
+
+**Why.** ESLint 8 has been end-of-life since 2024-10 and was behind the last
+5 moderate `npm audit` findings (glob → rimraf → flat-cache →
+file-entry-cache → eslint). ESLint 9 went end-of-life in 2026-08, so the
+target is 10.
+
+**What.** eslint 8.57.1 → 10.16.0, eslint-config-next 15.1.0 → 16.5.1 (now
+matches the installed Next.js). `.eslintrc.json` is replaced by
+`eslint.config.mjs` with the same two presets (`core-web-vitals`,
+`typescript`). `npm run lint` is `eslint src` — `--ext` no longer exists; the
+same 119 files are linted. `mcp/` is ignored explicitly (own package, own CI
+job). `npm audit`: 5 moderate → 0.
+
+**React Compiler rules stay off.** eslint-plugin-react-hooks 7 puts the
+compiler diagnostics into its recommended preset; with them on there are 9
+errors in five components (`set-state-in-effect`, `static-components`,
+`immutability`, `preserve-manual-memoization`). The project does not use the
+compiler and enforced only `rules-of-hooks` + `exhaustive-deps` before, so the
+14 compiler rules are switched off by name in the config. Adopting them is a
+refactor of its own.
+
+**Severities kept.** eslint-config-next 16 downgrades
+`@typescript-eslint/no-unused-vars` and `no-unused-expressions` to warnings;
+the config sets them back to errors, as they were. Apart from the one new
+Next rule below, the effective rule set for a component is unchanged
+(compared with `eslint --print-config`).
+
+**Code touched.** Two `eslint-disable` comments for `exhaustive-deps` that
+suppressed nothing (already unused under ESLint 8, which did not report that)
+are removed. The locale switcher's full-page navigation trips the new
+`@next/next/no-location-assign-relative-destination`; it is deliberate (see
+the comment there), so that one line carries a disable.
+
+**Known wart.** eslint-plugin-react, -import and -jsx-a11y do not list
+ESLint 10 in their peer ranges yet, so `npm ci` prints `ERESOLVE overriding
+peer dependency` warnings. The Next.js docs name this and support the
+combination since eslint-config-next 16.4.
+
+---
+
 ## 2026-12-08 — Quality sweep (no visual changes)
 
 **Dependencies.** `npm audit --omit=dev` was red on main (next 16.3.6, zod,

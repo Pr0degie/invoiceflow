@@ -26,7 +26,7 @@ Stack: Next.js 16 App Router · Tailwind CSS · shadcn/ui · next-intl · TanSta
 npm run dev          # dev server
 npm run build        # production build — run before declaring done
 npx tsc --noEmit     # type check
-npm run lint         # ESLint
+npm run lint         # ESLint 10 over src/ — flat config in eslint.config.mjs
 npm test             # node:test unit tests (src/**/*.test.ts)
 npm run api:types    # regenerate src/lib/api/schema.d.ts from openapi.json
 npx shadcn@latest add <component>

@@ -116,7 +116,7 @@ Account samt Beispielrechnungen beim ersten Start in der Entwicklungsumgebung an
 |--------|--------------|
 | `npm run dev` | Lokaler Dev-Server mit Hot Reload |
 | `npm run build` | Production Build |
-| `npm run lint` | ESLint-Check |
+| `npm run lint` | ESLint-Check von `src/` (Flat Config, `eslint.config.mjs`) |
 | `npm run typecheck` | TypeScript-Check |
 | `npm test` | Unit-Tests (Test-Runner von Node) |
 | `npm run api:types` | TS-Types aus `openapi.json` neu generieren |
