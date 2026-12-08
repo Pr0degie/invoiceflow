@@ -14,7 +14,7 @@ const isDev = process.env.NODE_ENV === "development";
 //   injection via middleware, which this task explicitly does not ask for.
 //   The trade-off is documented here instead. Dev additionally needs
 //   'unsafe-eval' for react-refresh/HMR — never shipped in prod.
-// - style-src 'unsafe-inline': Radix primitives, recharts and motion set
+// - style-src 'unsafe-inline': Radix primitives, recharts and dnd-kit set
 //   style="" attributes; next-themes toggles inline styles on theme switch.
 // - img-src blob: data:: generated favicon/OG images and object URLs.
 // - frame-src blob:: the invoice PDF preview dialog renders the fetched PDF

@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
@@ -42,6 +43,7 @@ export function useMe() {
 }
 
 export function useUpdateProfile() {
+  const t = useTranslations("app.settings.profile");
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -57,7 +59,7 @@ export function useUpdateProfile() {
       queryClient.invalidateQueries({ queryKey: queryKeys.me });
     },
     onError: () => {
-      toast.error("Could not save profile.");
+      toast.error(t("error"));
     },
   });
 }

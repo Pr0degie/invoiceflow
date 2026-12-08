@@ -33,7 +33,7 @@ export function MobileNav({ userName, userEmail }: MobileNavProps) {
         size="icon"
         className="shrink-0"
         onClick={() => setOpen(true)}
-        aria-label="Open navigation"
+        aria-label={t("openNavigation")}
       >
         <Menu className="size-5" />
       </Button>

@@ -66,7 +66,7 @@ export function Header() {
             <ThemeToggle />
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Open menu">
+                <Button variant="ghost" size="icon" aria-label={t("nav.openMenu")}>
                   <Menu className="size-4" />
                 </Button>
               </SheetTrigger>

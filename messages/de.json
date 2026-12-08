@@ -14,7 +14,8 @@
     "nav": {
       "features": "Funktionen",
       "pricing": "Preise",
-      "docs": "Dokumentation"
+      "docs": "Dokumentation",
+      "openMenu": "Menü öffnen"
     }
   },
   "landing": {
@@ -356,6 +357,7 @@
       "retry": "Erneut versuchen"
     },
     "detail": {
+      "breadcrumb": "Navigationspfad",
       "downloading": "Wird erstellt…",
       "downloadingXml": "Wird erstellt…",
       "xmlLegacyDisabled": "Diese Rechnung wurde vor der E-Rechnung-Unterstützung erstellt und hat keine strukturierten Empfängerdaten — es kann keine XRechnung erzeugt werden.",
@@ -434,6 +436,7 @@
         "currency": "Währung",
         "taxRate": "Steuersatz",
         "notes": "Hinweise (optional)",
+        "notesPlaceholder": "Zahlbar innerhalb von 14 Tagen ab Rechnungsdatum.",
         "servicePerformed": "Leistungsdatum / -zeitraum",
         "serviceModeDate": "Leistungsdatum",
         "serviceModePeriod": "Leistungszeitraum",
@@ -517,6 +520,19 @@
       "loading": "PDF wird geladen…",
       "error": "PDF-Vorschau konnte nicht geladen werden."
     },
+    "mutationErrors": {
+      "create": "Rechnung konnte nicht erstellt werden.",
+      "save": "Rechnung konnte nicht gespeichert werden.",
+      "saveNotDraft": "Nur Entwürfe können bearbeitet werden.",
+      "delete": "Rechnung konnte nicht gelöscht werden.",
+      "deleteNotDraft": "Nur Entwürfe können gelöscht werden.",
+      "status": "Status konnte nicht geändert werden.",
+      "finalize": "Rechnung konnte nicht festgeschrieben werden.",
+      "reopen": "Rechnung konnte nicht entsperrt werden.",
+      "cancel": "Rechnung konnte nicht storniert werden.",
+      "downloadPdf": "PDF konnte nicht heruntergeladen werden.",
+      "downloadXml": "E-Rechnung (XML) konnte nicht heruntergeladen werden."
+    },
     "reopen": {
       "title": "Rechnung {number} entsperren?",
       "description": "Damit wird die Festschreibung (GoBD) aufgehoben: Die Rechnung wird wieder zum Entwurf und ist bearbeitbar. Sie behält ihre Rechnungsnummer — beim erneuten Festschreiben wird dieselbe Nummer wiederverwendet und das archivierte PDF ersetzt. Das Entsperren wird im Prüfprotokoll festgehalten.",
@@ -539,6 +555,7 @@
   },
   "app": {
     "nav": {
+      "openNavigation": "Navigation öffnen",
       "overview": "Übersicht",
       "invoices": "Rechnungen",
       "settings": "Einstellungen",
@@ -553,7 +570,8 @@
     "theme": {
       "light": "Hell",
       "dark": "Dunkel",
-      "system": "System"
+      "system": "System",
+      "toggle": "Design wechseln"
     },
     "pages": {
       "overview": "Übersicht",

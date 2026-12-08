@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import Link from "next/link";
-import { addDays, format } from "date-fns";
 import {
   Plus,
   Trash2,
@@ -50,6 +49,7 @@ import {
 import { useMe } from "@/lib/api/hooks/useMe";
 import { isTaxProfileComplete } from "@/lib/tax-profile";
 import { useFormatCurrency } from "@/lib/i18n/formatters";
+import { isoDateFromToday } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,9 +81,6 @@ import type { components } from "@/lib/api/schema";
 type Invoice = components["schemas"]["InvoiceResponse"];
 
 
-const TODAY = format(new Date(), "yyyy-MM-dd");
-const IN_14 = format(addDays(new Date(), 14), "yyyy-MM-dd");
-const IN_30 = format(addDays(new Date(), 30), "yyyy-MM-dd");
 
 function getCreateDefaults(d?: { senderName?: string; senderAddress?: string }): InvoiceFormValues {
   return {
@@ -97,10 +94,10 @@ function getCreateDefaults(d?: { senderName?: string; senderAddress?: string }):
     recipientEmail: "",
     recipientVatId: "",
     buyerReference: "",
-    issueDate: TODAY,
-    dueDate: IN_14,
+    issueDate: isoDateFromToday(),
+    dueDate: isoDateFromToday(14),
     serviceMode: "date",
-    serviceDate: TODAY,
+    serviceDate: isoDateFromToday(),
     servicePeriodStart: "",
     servicePeriodEnd: "",
     currency: "EUR",
@@ -124,10 +121,10 @@ function mapInvoiceToForm(invoice: Invoice): InvoiceFormValues {
     recipientEmail: invoice.recipientEmail ?? "",
     recipientVatId: invoice.recipientVatId ?? "",
     buyerReference: invoice.buyerReference ?? "",
-    issueDate: invoice.issueDate ?? TODAY,
-    dueDate: invoice.dueDate ?? IN_14,
+    issueDate: invoice.issueDate ?? isoDateFromToday(),
+    dueDate: invoice.dueDate ?? isoDateFromToday(14),
     serviceMode: invoice.servicePeriodStart ? "period" : "date",
-    serviceDate: invoice.serviceDate ?? (invoice.servicePeriodStart ? "" : TODAY),
+    serviceDate: invoice.serviceDate ?? (invoice.servicePeriodStart ? "" : isoDateFromToday()),
     servicePeriodStart: invoice.servicePeriodStart ?? "",
     servicePeriodEnd: invoice.servicePeriodEnd ?? "",
     currency:
@@ -724,9 +721,9 @@ function InvoiceForm(props: Props) {
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {(
                   [
-                    [tf("dueDatePresets.immediate"), TODAY],
-                    [tf("dueDatePresets.14days"), IN_14],
-                    [tf("dueDatePresets.30days"), IN_30],
+                    [tf("dueDatePresets.immediate"), isoDateFromToday()],
+                    [tf("dueDatePresets.14days"), isoDateFromToday(14)],
+                    [tf("dueDatePresets.30days"), isoDateFromToday(30)],
                   ] as [string, string][]
                 ).map(([label, value]) => (
                   <button
@@ -1081,7 +1078,7 @@ function InvoiceForm(props: Props) {
             <Textarea
               {...register("notes")}
               rows={3}
-              placeholder="Payment due within 14 days of invoice date."
+              placeholder={tf("fields.notesPlaceholder")}
             />
           </FieldWrapper>
         </FormSection>

@@ -37,16 +37,14 @@ jobs:
         run: npm test
 
       # Gate on high+ only: moderate advisories in framework-pinned transitive
-      # deps (e.g. postcss via next) have no non-breaking fix and would make
-      # the pipeline permanently red. Production deps only: what ships is what
-      # the gate protects. Dev tooling is reported below without failing the
-      # build — GHSA-vfj7-8cjw-p6xm (braces, via the shadcn CLI and eslint) has
-      # no patched release, so gating on it could only be fixed by waiting.
+      # deps (e.g. postcss via next, glob via eslint 8) have no non-breaking
+      # fix and would make the pipeline permanently red. Two steps so the log
+      # shows whether a failure is in what ships or in dev tooling.
       - name: Audit production dependencies (high and above)
         run: npm audit --omit=dev --audit-level=high
 
-      - name: Audit dev tooling (report only)
-        run: npm audit --audit-level=high || true
+      - name: Audit all dependencies incl. dev tooling (high and above)
+        run: npm audit --audit-level=high
 
       - name: Production build
         run: npm run build

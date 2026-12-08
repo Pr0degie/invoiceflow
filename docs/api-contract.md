@@ -1,6 +1,6 @@
 # API Contract — SOURCE OF TRUTH
 
-Backend: `invoice-api` (.NET 8 / ASP.NET Core). Separate repo at `../invoice-api/`.
+Backend: `invoice-api` (ASP.NET Core 10). Separate repo at `../invoice-api/`.
 
 **Never invent fields or endpoints. If it's not listed here, ask — don't fake it.**
 
@@ -50,6 +50,12 @@ POST   /api/auth/change-password       { currentPassword, newPassword }  → 204
 POST   /api/auth/logout                { refreshToken }                  → 204
 ```
 
+`DELETE /api/auth/me` answers `204` in both of its cases: an account without
+numbered invoices is deleted outright (drafts and refresh tokens with it); one
+that owns numbered invoices is anonymized instead, and the invoices with their
+archived PDF/XML stay for the retention period (§ 147 AO, ADR 0005 in
+invoice-api). Either way the session is dead afterwards (`401`).
+
 `AuthResponse`: `{ token, refreshToken, expiresAt, user: UserDto }`
 `MessageResponse`: `{ message: string }` (German, human-readable — safe to show as-is)
 
@@ -60,7 +66,7 @@ POST   /api/auth/logout                { refreshToken }                  → 204
 — **no token, no session**. Flow the frontend must implement:
 
 1. `register` → show a "check your inbox" screen (offer *resend*).
-2. The e-mail links to `{FRONTEND_BASE_URL}/verify-email?token=…`. That page
+2. The e-mail links to `{FRONTEND_BASE_URL}/{locale}/verify-email?token=…`. That page
    calls `POST /verify-email { token }` → `204`, then routes to login.
 3. `POST /login` on an unverified account returns **`403 { "error": "email_not_verified" }`**
    — surface a clear "please verify first" message with a resend action.
@@ -84,7 +90,7 @@ backend normalizes against the allowlist, so an unexpected value is harmless.
 
 1. `POST /forgot-password { email }` → **always** `200` with a generic message
    (identical for known/unknown addresses — no enumeration, no timing tell). If
-   the account exists, an e-mail links to `{FRONTEND_BASE_URL}/reset-password?token=…`.
+   the account exists, an e-mail links to `{FRONTEND_BASE_URL}/{locale}/reset-password?token=…`.
 2. That page collects a new password and calls `POST /reset-password { token, newPassword }`
    → `204`. `newPassword` has the same rule as register (**min 8, max 128 chars** —
    BCrypt only evaluates the first 72 bytes; the cap applies to register and
@@ -120,16 +126,35 @@ interface UserDto {
 }
 ```
 
-`PATCH /api/auth/me` semantics per field: **null/absent = unchanged, `""` = clear**.
-IBAN is normalized (spaces stripped, uppercased) and format-validated → 400.
+`PATCH /api/auth/me` semantics per field: **null/absent = unchanged, `""` = clear**
+— except `name`, which cannot be cleared (`""` → 400).
+`id`, `email` and `createdAt` are not editable. IBAN is normalized (spaces
+stripped, uppercased) and format-validated → 400.
+
+Max lengths (→ 400 beyond): `name` 2–200, `defaultSenderName` 200,
+`defaultSenderAddress` 200, `taxNumber` 50, `vatId` 20, `street` 200,
+`postalCode` 20, `city` 100, `country` 100, `phone` 30, `iban` 34, `bic` 11,
+`bankName` 100.
 
 Refresh tokens are single-use (rotated on every refresh) with a **60 s grace
 window**: re-sending a token rotated <60 s ago returns the *same* successor
 tokens (concurrent-refresh safe). Reuse **after** 60 s revokes all of the
-user's refresh tokens (theft signal) → 401. All `/api/auth/*` write endpoints —
-`register`, `login`, `refresh`, `logout`, `change-password`, `forgot-password`,
-`reset-password`, `verify-email`, `resend-verification` — are rate-limited per IP
-(5/min) → 429 when exceeded.
+user's refresh tokens (theft signal) → 401.
+
+### Rate limits
+
+Fixed one-minute windows, `429` when exceeded:
+
+| Endpoints | Limit | Bucket |
+|---|---|---|
+| `register`, `login`, `change-password`, `forgot-password`, `reset-password`, `verify-email`, `resend-verification` | 5 / min | client IP |
+| `refresh`, `logout` | 60 / min | client IP |
+| everything under `/api/invoices` | 100 / min | user |
+
+`GET`/`PATCH`/`DELETE /api/auth/me` carry no limit of their own. The client IP
+is taken from `X-Forwarded-For`, which the API only trusts from private-network
+peers — the frontend forwards it on every server-side auth call
+(`src/lib/auth/client-ip.ts`).
 
 ---
 
@@ -143,7 +168,8 @@ GET    /api/invoices                    → Invoice[]   ← flat array, PAGINATE
   read pages until one comes back shorter than pageSize
   ?status=Draft|Finalized|Paid|Cancelled|Overdue   ← "Overdue" is a VIRTUAL filter
                                                       (Finalized past due date)
-  ?search=<text>
+  ?search=<text>      ← substring of the invoice number or the recipient name,
+                        case-insensitive
 
 POST   /api/invoices                    → Invoice     (status starts as Draft, number: null)
 GET    /api/invoices/{id}               → Invoice
@@ -211,6 +237,10 @@ GET    /api/invoices/{id}/xml           → application/xml (binary; E-Rechnung)
 
 ```
 GET /api/invoices/stats?from=<iso>&to=<iso>
+  Both optional: to defaults to today (calendar day in Europe/Berlin), from to
+  one year before today. monthlyRevenue always covers the 12 months ending
+  with the month of to, whatever from is.
+  from > to → 400. A range longer than 5 years is cut to the 5 years before to.
 → {
     totalOutstanding: number,     // Finalized (unpaid); Cancellation invoices excluded
     totalPaid: number,
@@ -233,7 +263,8 @@ type InvoiceStatus = "Draft" | "Finalized" | "Paid" | "Cancelled";
 // NOTE: "Overdue" is NOT a status — it is derived server-side as isOverdue
 // (Finalized + past due date) and accepted as a virtual ?status= filter value.
 type InvoiceType   = "Invoice" | "Cancellation";  // Cancellation = Stornorechnung
-type LineItemUnit  = "h" | "flat" | "piece" | "day";
+type LineItemUnit  = "h" | "flat" | "piece" | "day";  // what the form offers — the API
+                     // stores any string up to 20 chars (default "h")
 
 interface LineItem {
   id?: string;           // present on existing items only
@@ -242,6 +273,7 @@ interface LineItem {
   unit: LineItemUnit;
   unitPrice: number;
   total: number;         // computed server-side; field is "total" not "lineTotal"
+  displayMode: "AsEntered" | "FlatRate";  // see lineItems below; default AsEntered
 }
 
 interface Invoice {
@@ -283,7 +315,7 @@ interface Invoice {
   serviceDate: string | null;
   servicePeriodStart: string | null;
   servicePeriodEnd: string | null;
-  paidAt: string | null;
+  paidAt: string | null; // "YYYY-MM-DD"
   notes: string | null;
   // Storno cross-references:
   cancellationOfId: string | null;      // on Cancellation invoices: the original's id
@@ -321,14 +353,44 @@ Auth bodies: e-mail 256, name 200, passwords 128 (login included), tokens 256,
 
 ## Error shape
 
-All 4xx errors return `{ "error": "<message>" }` (unchanged by the 2026-07
-hardening pass — errors are now produced by a central middleware, same shape).
-`400` validation, `401` unauthenticated/dead session, `404` not found,
+Errors raised by the API's own code return `{ "error": "<message>" }` (produced
+by a central middleware). Two exceptions are listed below the status codes.
+`400` validation, `401` unauthenticated/dead session, `403`
+`email_not_verified` / `demo_account_readonly`, `404` not found,
 `409` conflict (non-draft edit/delete, delete of a reopened draft that owns a
 number, forbidden status transition, finalize with incomplete tax profile or
 missing service date, cancel of a non-Finalized invoice, reopen of a
 Paid/Cancelled/Cancellation invoice, email already registered), `413` body
-over 2 MB, `429` rate-limited.
+over 2 MB, `429` rate-limited (empty body).
+
+Exceptions — read `error` defensively and fall back to a generic message:
+
+- A body that fails **model validation** (the limits above, a missing required
+  field, a malformed e-mail) is rejected by ASP.NET Core before it reaches the
+  service layer and comes back as its default problem-details object —
+  `{ type, title, status, errors: { <Field>: [<message>] } }`.
+- **Empty body:** the `401` for a missing, expired or invalid Bearer token
+  (answered by the JWT middleware; the `401`s of `login` and `refresh` do carry
+  `{ error }`) and every `429`.
+
+---
+
+## Pending: invoice-api PR #7 (not on `main` yet)
+
+Open backend pull request `chore/quality-sweep`. Until it is merged, `main`
+behaves as described above; afterwards:
+
+- `GET /api/invoices`: `page` below 1 is treated as 1 and very large values
+  are capped.
+- Create/update round on input: `quantity` to 4 decimals, `unitPrice` to 2,
+  `taxRate` to 4 — what the response echoes is what is stored.
+- `lineItems[].displayMode` outside `AsEntered | FlatRate` (e.g. a bare
+  integer) → 400.
+- `register`, `login`, `forgot-password`, `resend-verification` trim the
+  e-mail address.
+- `PATCH /api/auth/me`: a whitespace-only `name` → 400 as well.
+- Stats `from`/`to`: a plain date (`2026-12-08`) is taken as that calendar day;
+  only values with an offset are converted to their UTC day.
 
 ---
 

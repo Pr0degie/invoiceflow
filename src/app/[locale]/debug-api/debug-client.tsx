@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 export function DebugApiClient() {
   const { data: session, status } = useSession();
   const [email, setEmail] = useState("demo@invoiceflow.app");
-  const [password, setPassword] = useState("Demo1234!");
+  const [password, setPassword] = useState("DemoPass123!");
   const [loginError, setLoginError] = useState("");
 
   const invoicesQuery = useInvoices();
