@@ -18,7 +18,7 @@ Stack: Next.js 16.2 App Router · Tailwind CSS · shadcn/ui · next-intl · TanS
 | | Path |
 |---|---|
 | Frontend (this repo) | `.` |
-| Backend API (.NET 8) | `../invoice-api/` — start with `docker compose up` |
+| Backend API (ASP.NET Core 10) | `../invoice-api/` — start with `docker compose up` |
 
 ### Commands
 
@@ -26,6 +26,8 @@ Stack: Next.js 16.2 App Router · Tailwind CSS · shadcn/ui · next-intl · TanS
 npm run dev          # dev server
 npm run build        # production build — run before declaring done
 npx tsc --noEmit     # type check
+npm run lint         # ESLint
+npm test             # node:test unit tests (src/**/*.test.ts)
 npm run api:types    # regenerate src/lib/api/schema.d.ts from openapi.json
 npx shadcn@latest add <component>
 ```
@@ -132,13 +134,13 @@ Need a decision from Tobias before any code:
       registered"). Switch to a generic answer together with SMTP.
 - [ ] **Invoice form validation messages are hardcoded English**
       (`src/lib/schemas/invoice-form.ts`) — violates the next-intl rule.
-- [ ] **Currencies:** the form offers USD/CHF, the XRechnung always says EUR.
-
-Waiting on upstream:
-
-- [ ] **braces advisory GHSA-vfj7-8cjw-p6xm** (dev tooling only, no patched
-      release) — CI reports it without failing. Re-check `npm audit`; once it
-      is clean, the report-only step can gate again.
+- [ ] **Currencies:** the form offers USD/CHF, the XRechnung always says EUR —
+      and every amount in the UI is formatted as EUR (`useFormatCurrency`),
+      whatever the invoice's currency.
+- [ ] **No LICENSE file** — both READMEs link to one and call the project MIT.
+- [ ] **Public URL:** the canonical/hreflang links are hardcoded to
+      `invoiceflow.dev` (`src/app/[locale]/layout.tsx`) and `metadataBase` is
+      unset, so Open Graph image URLs resolve against `localhost:3000`.
 
 ---
 
