@@ -116,7 +116,7 @@ account with sample invoices on its first start in development.
 |---------|--------------|
 | `npm run dev` | Local dev server with hot reload |
 | `npm run build` | Production build |
-| `npm run lint` | ESLint check |
+| `npm run lint` | ESLint check of `src/` (flat config, `eslint.config.mjs`) |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit tests (Node's built-in test runner) |
 | `npm run api:types` | Regenerate TS types from `openapi.json` |

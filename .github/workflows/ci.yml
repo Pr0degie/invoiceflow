@@ -37,8 +37,8 @@ jobs:
         run: npm test
 
       # Gate on high+ only: moderate advisories in framework-pinned transitive
-      # deps (e.g. postcss via next, glob via eslint 8) have no non-breaking
-      # fix and would make the pipeline permanently red. Two steps so the log
+      # deps (e.g. postcss via next) tend to have no non-breaking fix and
+      # would make the pipeline permanently red. Two steps so the log
       # shows whether a failure is in what ships or in dev tooling.
       - name: Audit production dependencies (high and above)
         run: npm audit --omit=dev --audit-level=high

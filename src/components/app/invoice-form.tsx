@@ -368,7 +368,6 @@ function InvoiceForm(props: Props) {
         // toast already shown by the mutation's onError
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [mode, invoice, isSmallBusiness, createInvoice, updateInvoice, finalizeInvoice, router, localePrefix, tf]
   );
 

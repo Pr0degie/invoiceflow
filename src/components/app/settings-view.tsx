@@ -306,7 +306,6 @@ function TaxTab() {
 
   useEffect(() => {
     if (me) reset(taxDefaults(me));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me, reset]);
 
   const isSmallBusiness = watch("isSmallBusiness");
