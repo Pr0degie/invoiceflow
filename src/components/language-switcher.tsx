@@ -42,6 +42,7 @@ export function LanguageSwitcher() {
     // remounts the [locale] root layout, which re-renders next-themes' anti-flash
     // <script> on the client and trips React 19's "script tag while rendering"
     // console error. A real page load renders that script server-side instead.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate, see above
     window.location.href = newPath;
   }
 
