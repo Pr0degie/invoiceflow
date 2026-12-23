@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useSwitchLocale } from "@/i18n/use-switch-locale";
 import { signOut } from "next-auth/react";
-import { useForm } from "react-hook-form";
+import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { toast } from "sonner";
@@ -447,6 +447,45 @@ function TaxTab() {
 
 // --- Tab: Security ---
 
+// Module-level on purpose: a component defined inside SecurityTab is a new type
+// on every render, so its input was remounted and lost the focus after the
+// first character.
+function PasswordInput({
+  id,
+  label,
+  visible,
+  onToggle,
+  registration,
+}: {
+  id: string;
+  label: string;
+  visible: boolean;
+  onToggle: () => void;
+  registration: UseFormRegisterReturn;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="relative">
+        <Input
+          id={id}
+          type={visible ? "text" : "password"}
+          {...registration}
+          className="pr-10"
+        />
+        <button
+          type="button"
+          tabIndex={-1}
+          onClick={onToggle}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+        >
+          {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function SecurityTab() {
   const t = useTranslations("app.settings");
   const changePassword = useChangePassword();
@@ -510,43 +549,6 @@ function SecurityTab() {
     setShow((prev) => ({ ...prev, [field]: !prev[field] }));
   }
 
-  function PasswordInput({
-    id,
-    field,
-    labelKey,
-  }: {
-    id: string;
-    field: "current" | "newPassword" | "confirm";
-    labelKey: "security.current" | "security.new" | "security.confirm";
-  }) {
-    const showKey = field === "newPassword" ? "new" : (field as "current" | "confirm");
-    return (
-      <div className="space-y-1.5">
-        <Label htmlFor={id}>{t(labelKey)}</Label>
-        <div className="relative">
-          <Input
-            id={id}
-            type={show[showKey] ? "text" : "password"}
-            {...register(field)}
-            className="pr-10"
-          />
-          <button
-            type="button"
-            tabIndex={-1}
-            onClick={() => toggle(showKey)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {show[showKey] ? (
-              <EyeOff className="size-4" />
-            ) : (
-              <Eye className="size-4" />
-            )}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <Card>
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -555,15 +557,33 @@ function SecurityTab() {
           <CardDescription>{t("security.description")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <PasswordInput id="pw-current" field="current" labelKey="security.current" />
+          <PasswordInput
+            id="pw-current"
+            label={t("security.current")}
+            visible={show.current}
+            onToggle={() => toggle("current")}
+            registration={register("current")}
+          />
           {errors.current && (
             <p className="text-sm text-destructive">{errors.current.message}</p>
           )}
-          <PasswordInput id="pw-new" field="newPassword" labelKey="security.new" />
+          <PasswordInput
+            id="pw-new"
+            label={t("security.new")}
+            visible={show.new}
+            onToggle={() => toggle("new")}
+            registration={register("newPassword")}
+          />
           {errors.newPassword && (
             <p className="text-sm text-destructive">{errors.newPassword.message}</p>
           )}
-          <PasswordInput id="pw-confirm" field="confirm" labelKey="security.confirm" />
+          <PasswordInput
+            id="pw-confirm"
+            label={t("security.confirm")}
+            visible={show.confirm}
+            onToggle={() => toggle("confirm")}
+            registration={register("confirm")}
+          />
           {errors.confirm && (
             <p className="text-sm text-destructive">{errors.confirm.message}</p>
           )}
