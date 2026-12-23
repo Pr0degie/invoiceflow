@@ -7,9 +7,7 @@
       "signIn": "Sign in",
       "signUp": "Sign up",
       "getStarted": "Get started",
-      "getStartedFree": "Get started free",
-      "startFreeTrial": "Start free trial",
-      "viewOnGitHub": "View on GitHub"
+      "getStartedFree": "Get started free"
     },
     "nav": {
       "features": "Features",
@@ -144,7 +142,6 @@
       "emailLabel": "Email",
       "passwordLabel": "Password",
       "forgotPassword": "Forgot password?",
-      "orContinueWith": "or continue with email",
       "submitButton": "Sign in",
       "submitting": "Signing in…",
       "noAccount": "Don't have an account?",
@@ -171,8 +168,7 @@
       "submitButton": "Create account",
       "submitting": "Creating account…",
       "hasAccount": "Already have an account?",
-      "signInLink": "Sign in",
-      "orContinueWith": "or continue with email"
+      "signInLink": "Sign in"
     },
     "errors": {
       "invalidEmail": "Enter a valid email address",
@@ -490,9 +486,6 @@
         "cancel": "Keep editing"
       },
       "errors": {
-        "required": "Required",
-        "positiveRequired": "Must be greater than 0",
-        "atLeastOneItem": "Add at least one line item",
         "loadFailed": "Failed to load invoice",
         "notDraft": "Only draft invoices can be edited",
         "periodEndBeforeStart": "Must not be before the start"
@@ -605,8 +598,6 @@
         "description": "Pre-filled on new invoices. Can be overridden per invoice.",
         "name": "Business / Name",
         "namePlaceholder": "e.g. Tobias Müller",
-        "address": "Address",
-        "addressPlaceholder": "Street 1\n12345 City\nGermany",
         "addressHint": "Your postal address comes from the business address in Tax details and is used as the sender address on invoices.",
         "save": "Save changes",
         "saving": "Saving…",
@@ -654,7 +645,6 @@
         "cancel": "Cancel",
         "error": "Could not delete account."
       },
-      "comingSoon": "Coming soon",
       "tax": {
         "title": "Tax details",
         "description": "Shown on every finalized invoice (§ 14 UStG).",

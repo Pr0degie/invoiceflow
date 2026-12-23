@@ -7,9 +7,7 @@
       "signIn": "Anmelden",
       "signUp": "Registrieren",
       "getStarted": "Jetzt starten",
-      "getStartedFree": "Kostenlos starten",
-      "startFreeTrial": "Kostenlos testen",
-      "viewOnGitHub": "Auf GitHub ansehen"
+      "getStartedFree": "Kostenlos starten"
     },
     "nav": {
       "features": "Funktionen",
@@ -144,7 +142,6 @@
       "emailLabel": "E-Mail",
       "passwordLabel": "Passwort",
       "forgotPassword": "Passwort vergessen?",
-      "orContinueWith": "oder mit E-Mail fortfahren",
       "submitButton": "Anmelden",
       "submitting": "Wird angemeldet…",
       "noAccount": "Noch kein Konto?",
@@ -171,8 +168,7 @@
       "submitButton": "Konto erstellen",
       "submitting": "Wird erstellt…",
       "hasAccount": "Bereits ein Konto?",
-      "signInLink": "Anmelden",
-      "orContinueWith": "oder mit E-Mail fortfahren"
+      "signInLink": "Anmelden"
     },
     "errors": {
       "invalidEmail": "Gültige E-Mail-Adresse eingeben",
@@ -490,9 +486,6 @@
         "cancel": "Weiterbearbeiten"
       },
       "errors": {
-        "required": "Pflichtfeld",
-        "positiveRequired": "Muss größer als 0 sein",
-        "atLeastOneItem": "Mindestens eine Position erforderlich",
         "loadFailed": "Rechnung konnte nicht geladen werden",
         "notDraft": "Nur Entwürfe können bearbeitet werden",
         "periodEndBeforeStart": "Darf nicht vor dem Beginn liegen"
@@ -605,8 +598,6 @@
         "description": "Werden auf neuen Rechnungen vorausgefüllt. Können pro Rechnung überschrieben werden.",
         "name": "Unternehmen / Name",
         "namePlaceholder": "z.B. Tobias Müller",
-        "address": "Adresse",
-        "addressPlaceholder": "Musterstraße 1\n12345 Musterstadt\nDeutschland",
         "addressHint": "Ihre Postanschrift stammt aus der Geschäftsadresse unter Steuern & Rechnungsdaten und wird als Absenderadresse auf Rechnungen verwendet.",
         "save": "Änderungen speichern",
         "saving": "Speichert…",
@@ -654,7 +645,6 @@
         "cancel": "Abbrechen",
         "error": "Konto konnte nicht gelöscht werden."
       },
-      "comingSoon": "Demnächst verfügbar",
       "tax": {
         "title": "Steuerangaben",
         "description": "Erscheinen auf jeder festgeschriebenen Rechnung (§ 14 UStG).",
