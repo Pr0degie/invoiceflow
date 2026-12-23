@@ -508,7 +508,7 @@
         "issueDateHint": "Recorded as the legal issue date (default: today, future dates not allowed). The due date shifts to keep your payment terms.",
         "cancel": "Cancel",
         "confirm": "Finalize",
-        "profileIncomplete": "Finalizing requires your tax details (address plus tax number or VAT ID).",
+        "profileIncomplete": "Finalizing requires your tax details (address, phone, and tax number or VAT ID).",
         "goToSettings": "Complete settings"
       },
       "smallBusinessHint": "No VAT is charged in accordance with § 19 UStG (small business scheme).",

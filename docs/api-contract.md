@@ -116,7 +116,7 @@ interface UserDto {
   defaultSenderName: string | null;    // prefill for new invoices
   defaultSenderAddress: string | null;
   // Sender tax profile (§ 14 Abs. 4 UStG). Finalizing an invoice requires
-  // street+postalCode+city+country AND (taxNumber OR vatId) — 409 otherwise.
+  // street+postalCode+city+country+phone AND (taxNumber OR vatId) — 409 otherwise.
   taxNumber: string | null;            // Steuernummer
   vatId: string | null;                // USt-IdNr.
   isSmallBusiness: boolean;            // Kleinunternehmer § 19 UStG (default true for new users)
