@@ -132,6 +132,12 @@ expires (≤ 15 min) — a stateless JWT can't be revoked earlier.
 
 ---
 
+**A password change ends the other sessions, not the current one** (since
+2026-12-23). invoice-api recognizes the current session by the `sid` claim of
+the access token the proxy attaches; the frontend sends nothing extra.
+
+---
+
 ## Register flow
 
 Registration **no longer logs the user in** (the backend keeps new accounts
