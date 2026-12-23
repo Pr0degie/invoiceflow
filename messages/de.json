@@ -64,7 +64,7 @@
     "pricing": {
       "eyebrow": "Preise",
       "sub": "Kostenlos starten. Selbst hosten, wenn Sie volle Kontrolle bevorzugen. Keine versteckten Kosten.",
-      "mostPopular": "Beliebteste Wahl",
+      "planned": "Geplant",
       "plans": {
         "free": {
           "name": "Free",
@@ -84,7 +84,7 @@
           "description": "Für aktive Freelancer",
           "price": "8,99 €",
           "period": "/Monat",
-          "cta": "Kostenlos testen",
+          "cta": "Noch nicht verfügbar",
           "features": [
             "Unbegrenzte Rechnungen",
             "PDF-Export",

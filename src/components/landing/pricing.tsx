@@ -10,13 +10,13 @@ type PlanKey = "free" | "pro" | "selfHosted";
 
 const planMeta: Record<
   PlanKey,
-  { href: string; popular: boolean; external: boolean; variant: "outline" | "default" }
+  // No href = the plan can't be booked: no plan or billing logic exists yet.
+  { href: string | null; external: boolean; variant: "outline" | "default" }
 > = {
-  free: { href: "/auth/register", popular: false, external: false, variant: "outline" },
-  pro: { href: "/auth/register", popular: true, external: false, variant: "default" },
+  free: { href: "/auth/register", external: false, variant: "default" },
+  pro: { href: null, external: false, variant: "outline" },
   selfHosted: {
     href: "https://github.com/Pr0degie/invoiceflow",
-    popular: false,
     external: true,
     variant: "outline",
   },
@@ -55,24 +55,18 @@ export async function Pricing() {
             <div
               key={plan.key}
               className={cn(
-                "relative flex flex-col rounded-xl p-6 md:p-8",
-                plan.popular
-                  ? "border-2 border-primary bg-primary/[0.03] dark:bg-primary/[0.06] shadow-xl shadow-primary/10"
-                  : "border border-border/60 bg-card"
+                "flex flex-col rounded-xl border p-6 md:p-8",
+                plan.href
+                  ? "border-border/60 bg-card"
+                  : "border-dashed border-border bg-muted/30"
               )}
             >
-              {/* Most Popular badge */}
-              {plan.popular && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                  <Badge className="px-3 py-0.5 text-xs shadow-sm">
-                    {t("mostPopular")}
-                  </Badge>
-                </div>
-              )}
-
               {/* Plan header */}
               <div className="mb-6">
-                <h3 className="font-semibold text-lg mb-1">{plan.name}</h3>
+                <div className="mb-1 flex items-center gap-2">
+                  <h3 className="font-semibold text-lg">{plan.name}</h3>
+                  {!plan.href && <Badge variant="secondary">{t("planned")}</Badge>}
+                </div>
                 <p className="text-sm text-muted-foreground mb-5">
                   {plan.description}
                 </p>
@@ -99,17 +93,23 @@ export async function Pricing() {
               </ul>
 
               {/* CTA */}
-              <Link
-                href={plan.href}
-                className="w-full"
-                {...(plan.external
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
-              >
-                <Button variant={plan.variant} className="w-full" size="lg">
+              {plan.href ? (
+                <Link
+                  href={plan.href}
+                  className="w-full"
+                  {...(plan.external
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
+                >
+                  <Button variant={plan.variant} className="w-full" size="lg">
+                    {plan.cta}
+                  </Button>
+                </Link>
+              ) : (
+                <Button variant={plan.variant} className="w-full" size="lg" disabled>
                   {plan.cta}
                 </Button>
-              </Link>
+              )}
             </div>
           ))}
         </AnimatedSection>

@@ -64,7 +64,7 @@
     "pricing": {
       "eyebrow": "Pricing",
       "sub": "Start for free. Host it yourself if you prefer full control. No hidden fees, no surprises.",
-      "mostPopular": "Most Popular",
+      "planned": "Planned",
       "plans": {
         "free": {
           "name": "Free",
@@ -84,7 +84,7 @@
           "description": "For active freelancers",
           "price": "8.99 €",
           "period": "/month",
-          "cta": "Start free trial",
+          "cta": "Not available yet",
           "features": [
             "Unlimited invoices",
             "PDF export",
