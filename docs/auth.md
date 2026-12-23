@@ -45,7 +45,7 @@ Browser fetch /api/backend/api/invoices     (no Authorization header —
         → expired? refreshAccessToken() directly against invoice-api;
           the rotated JWT is re-encoded and persisted via Set-Cookie
         → no session / refresh failed? respond 401 {"error":"Unauthorized"}
-      fetch NEXT_PUBLIC_API_BASE_URL/<path>?<query>
+      fetch API_BASE_URL/<path>?<query>   (local dev fallback: NEXT_PUBLIC_API_BASE_URL)
         with Authorization: Bearer <access token> injected
   → response streamed back unchanged (status, error bodies, binary PDF/XML)
 ```
@@ -54,8 +54,9 @@ Supported methods: GET/POST/PUT/PATCH/DELETE. Backend 401s pass through
 unchanged so the client-side dead-session handling (below) keeps working.
 
 Server-side code (RSC, NextAuth callbacks) does NOT use the proxy — it calls
-the API directly (`apiClient` + `bearerHeader()`), sourcing the token from
-`getApiToken(await headers())`.
+the API directly (`apiClient` + `bearerHeader()`). Server components source
+the token from `readApiToken(await headers())` (never refreshes — see "Token
+refresh"); `getApiToken()` is for route handlers only.
 
 ---
 
@@ -151,8 +152,9 @@ No Prisma user creation. invoice-api owns the user store.
 
 All four anonymous flows have UI. The two token-landing pages live at the
 **root** (`/verify-email`, `/reset-password`) — not under `/auth` — because the
-backend e-mails link to `{FRONTEND_BASE_URL}/verify-email?token=…` and
-`/reset-password?token=…` with no `/auth` segment and no locale prefix.
+backend e-mails link to `{FRONTEND_BASE_URL}/{locale}/verify-email?token=…` and
+`/{locale}/reset-password?token=…` with no `/auth` segment (the locale prefix is
+always present since Prompt 18c).
 
 | Flow | Page | Proxy route | Backend endpoint |
 |---|---|---|---|

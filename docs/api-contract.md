@@ -364,7 +364,7 @@ stable code where the client has to branch on it: `email_not_verified`,
 | `400` | rule violated in the service layer | sentence, or `invalid_or_expired_token` / `invalid_current_password` |
 | `400` | validation or binding failed (see below) | `validation_failed` |
 | `401` | wrong credentials, dead refresh token | `Invalid credentials.` / `Invalid or expired refresh token.` |
-| `401` | missing, expired or invalid Bearer token; deleted account | `Unauthorized.` |
+| `401` | missing, expired or invalid Bearer token; deleted account | `Unauthorized.` / `User not found.` |
 | `403` | | `email_not_verified` / `demo_account_readonly` / `Forbidden.` |
 | `404` | resource not found; unknown route; `id` that is not a GUID | sentence / `Not found.` |
 | `405` | wrong HTTP method | `Method not allowed.` |
@@ -398,8 +398,8 @@ empty error body any more.
 > Applies from invoice-api PR #8 (`fix/uniform-error-shape`). Before it,
 > validation errors came back as ASP.NET's problem-details object and the
 > middleware `401` and every `429` had an empty body. `openapi.json` and the
-> generated types still describe the old shape until `npm run api:types` has
-> been run against a backend that includes that change.
+> generated types describe the new shape since 2026-12-08 (`ErrorResponse`);
+> the `errors` map of `validation_failed` is not part of the spec.
 
 ---
 
