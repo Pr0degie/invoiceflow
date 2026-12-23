@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useSession, signOut } from "next-auth/react";
+import { signOut } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -706,7 +706,6 @@ function DangerZone() {
 export function SettingsView() {
   const tPages = useTranslations("app.pages");
   const tSettings = useTranslations("app.settings");
-  useSession(); // kept as fallback; ProfileTab uses useMe() directly
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
