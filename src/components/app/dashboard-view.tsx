@@ -5,38 +5,16 @@ import { useTranslations } from "next-intl";
 import { AlertCircle, Receipt, FileStack } from "lucide-react";
 import { useStats } from "@/lib/api/hooks/useStats";
 import { useInvoices } from "@/lib/api/hooks/useInvoices";
-import type { StatsRange } from "@/lib/api/query-keys";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { statsRange } from "@/lib/dates";
 import { useFormatCurrency } from "@/lib/i18n/formatters";
 import { KpiCard } from "./kpi-card";
 import { RevenueChart } from "./revenue-chart";
 import { ActivityList } from "./activity-list";
 import { RangeSelector, type RangeKey } from "./range-selector";
 import { DashboardEmpty } from "./dashboard-empty";
-
-function rangeToParams(range: RangeKey): StatsRange {
-  const now = new Date();
-  const to = now.toISOString().split("T")[0];
-
-  switch (range) {
-    case "30d": {
-      const from = new Date(now);
-      from.setDate(from.getDate() - 30);
-      return { from: from.toISOString().split("T")[0], to };
-    }
-    case "ytd":
-      return { from: `${now.getFullYear()}-01-01`, to };
-    case "12m": {
-      const from = new Date(now);
-      from.setFullYear(from.getFullYear() - 1);
-      return { from: from.toISOString().split("T")[0], to };
-    }
-    default:
-      return {};
-  }
-}
 
 function greetingPeriod(): "morning" | "afternoon" | "evening" {
   const h = new Date().getHours();
@@ -57,7 +35,7 @@ export function DashboardView({ userName }: DashboardViewProps) {
   const formatCurrency = useFormatCurrency();
 
   const range = (searchParams.get("range") ?? "30d") as RangeKey;
-  const statsRange = rangeToParams(range);
+  const rangeParams = statsRange(range);
 
   const {
     data: stats,
@@ -65,7 +43,7 @@ export function DashboardView({ userName }: DashboardViewProps) {
     isFetching: statsFetching,
     error: statsError,
     refetch,
-  } = useStats(statsRange);
+  } = useStats(rangeParams);
 
   const { data: allInvoices, isLoading: invoicesLoading } = useInvoices();
 
