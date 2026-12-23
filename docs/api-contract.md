@@ -103,6 +103,10 @@ backend normalizes against the allowlist, so an unexpected value is harmless.
   A used, expired, wrong, or superseded token → `400 { "error": "invalid_or_expired_token" }`.
   Requesting a new link invalidates the previous one.
 
+`POST /change-password` (signed in) revokes the refresh tokens of all **other**
+sessions; the session that sends the request goes on. The API recognizes it by
+the `sid` claim of the access token, the client has nothing to send for it.
+
 ```typescript
 interface UserDto {
   id: string;
