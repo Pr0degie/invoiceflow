@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -24,6 +25,17 @@ function greetingPeriod(): "morning" | "afternoon" | "evening" {
   return "evening";
 }
 
+const subscribeToNothing = () => () => {};
+
+/**
+ * The greeting follows the clock of the person reading it. The server does not
+ * know that clock (it runs in UTC), so it renders no greeting: null there and
+ * during hydration, the browser's own hour right after.
+ */
+function useGreetingPeriod() {
+  return useSyncExternalStore(subscribeToNothing, greetingPeriod, () => null);
+}
+
 interface DashboardViewProps {
   userName?: string | null;
 }
@@ -34,6 +46,7 @@ export function DashboardView({ userName }: DashboardViewProps) {
   const pathname = usePathname();
   const t = useTranslations("dashboard");
   const formatCurrency = useFormatCurrency();
+  const greeting = useGreetingPeriod();
 
   const range = (searchParams.get("range") ?? "30d") as RangeKey;
   const rangeParams = statsRange(range);
@@ -76,7 +89,8 @@ export function DashboardView({ userName }: DashboardViewProps) {
           </h1>
           {userName && (
             <p className="mt-0.5 text-sm text-muted-foreground">
-              {t(`greetings.${greetingPeriod()}`)}, {userName}.
+              {/* The no-break space keeps the line's height until then */}
+              {greeting ? `${t(`greetings.${greeting}`)}, ${userName}.` : "\u00a0"}
             </p>
           )}
         </div>
