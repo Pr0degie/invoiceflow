@@ -184,6 +184,7 @@
       "passwordsMustMatch": "Passwörter stimmen nicht überein",
       "termsRequired": "Sie müssen die Bedingungen akzeptieren",
       "invalidCredentials": "Ungültige E-Mail oder falsches Passwort. Bitte versuchen Sie es erneut.",
+      "rateLimited": "Zu viele Anmeldeversuche. Bitte warten Sie eine Minute und versuchen Sie es dann erneut.",
       "emailNotVerified": "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse. Neuen Link anfordern?",
       "generic": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
     },

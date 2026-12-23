@@ -184,6 +184,7 @@
       "passwordsMustMatch": "Passwords do not match",
       "termsRequired": "You must accept the terms",
       "invalidCredentials": "Invalid email or password. Please try again.",
+      "rateLimited": "Too many sign-in attempts. Please wait a minute and try again.",
       "emailNotVerified": "Please verify your email address before signing in. Need a new link?",
       "generic": "Something went wrong. Please try again."
     },

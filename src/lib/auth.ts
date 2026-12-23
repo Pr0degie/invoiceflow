@@ -17,6 +17,11 @@ class EmailNotVerifiedError extends CredentialsSignin {
   code = "email_not_verified";
 }
 
+/** 429 from the login limiter — says nothing about the credentials. */
+class RateLimitedError extends CredentialsSignin {
+  code = "rate_limited";
+}
+
 /**
  * jwt() receives no request object. It runs inside the Auth.js route handlers
  * (/api/auth/session & co.), where the incoming headers are still reachable
@@ -106,9 +111,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         );
 
         // 403 = account exists but e-mail not verified — surface distinctly so
-        // the form can offer a resend. All other failures stay generic (null →
-        // "Invalid credentials") to avoid leaking which addresses are registered.
+        // the form can offer a resend. 429 = too many attempts, whatever the
+        // password. All other failures stay generic (null → "Invalid
+        // credentials") to avoid leaking which addresses are registered.
         if (response.status === 403) throw new EmailNotVerifiedError();
+        if (response.status === 429) throw new RateLimitedError();
 
         if (error || !data?.token || !data?.user) return null;
 

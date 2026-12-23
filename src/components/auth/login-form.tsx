@@ -69,9 +69,11 @@ export function LoginForm() {
     setLoading(false);
 
     if (res?.error) {
-      // `code` is set from EmailNotVerifiedError thrown in authorize().
+      // `code` comes from the CredentialsSignin subclass thrown in authorize().
       if (res.code === "email_not_verified") {
         setUnverified(true);
+      } else if (res.code === "rate_limited") {
+        setServerError(tErr("rateLimited"));
       } else {
         setServerError(tErr("invalidCredentials"));
       }

@@ -182,8 +182,9 @@ whether the address exists. Never add a "no such account" branch here.
 "email_not_verified"` on a `403`. Auth.js writes that `code` into the sign-in
 redirect URL, and `signIn(..., { redirect: false })` returns it as `res.code`.
 `LoginForm` reads `res.code` to show a "verify first" message + inline resend
-instead of the generic "wrong password". Every other failure stays `null` →
-generic (no leak).
+instead of the generic "wrong password". A `429` works the same way
+(`RateLimitedError`, code `rate_limited` → "too many attempts"). Every other
+failure stays `null` → generic (no leak).
 
 **Locale (Prompt 18c):** `register`, `forgot-password` and `resend-verification`
 forward the active next-intl locale (`useLocale()`) in the request body; the
