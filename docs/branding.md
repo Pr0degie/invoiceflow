@@ -61,4 +61,4 @@ These override generic SaaS defaults:
 | Open (Finalized) | `blue` | Blue dot |
 | Paid | `emerald` | Green dot |
 | Overdue *(derived — `isOverdue` flag on Finalized invoices past due, not a stored status)* | `red` | Red dot |
-| Cancelled | `zinc` (muted) | Gray dot, strikethrough text |
+| Cancelled | `zinc` (muted) | Gray dot |
