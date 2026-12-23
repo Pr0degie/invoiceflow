@@ -39,7 +39,7 @@ async function requestForwardedFor(): Promise<Record<string, string>> {
   }
 }
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+export const { handlers } = NextAuth({
   trustHost: true,
   session: { strategy: "jwt" },
   pages: {

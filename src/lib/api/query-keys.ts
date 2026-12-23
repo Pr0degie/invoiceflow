@@ -2,8 +2,6 @@ export interface InvoiceListFilters {
   // "Overdue" is a virtual filter (Finalized past due date), not a stored status
   status?: "Draft" | "Finalized" | "Paid" | "Overdue" | "Cancelled";
   search?: string;
-  from?: string;
-  to?: string;
 }
 
 export interface StatsRange {

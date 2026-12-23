@@ -4,7 +4,6 @@ export const LINE_ITEM_UNITS = ["h", "flat", "piece", "day"] as const;
 export const CURRENCIES = ["EUR", "USD", "CHF"] as const;
 export const TAX_RATE_OPTIONS = [0, 0.07, 0.19] as const;
 
-export type LineItemUnit = (typeof LINE_ITEM_UNITS)[number];
 export type Currency = (typeof CURRENCIES)[number];
 
 // Display-only: "FlatRate" renders the position on the invoice as

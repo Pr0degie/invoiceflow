@@ -37,6 +37,3 @@ export const resendVerificationSchema = z.object({
   email: z.string().email("Invalid email address"),
   locale: localeField,
 });
-
-export type LoginInput = z.infer<typeof loginSchema>;
-export type RegisterInput = z.infer<typeof registerSchema>;
