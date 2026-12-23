@@ -574,10 +574,12 @@ export function InvoiceDetailView({ id }: { id: string }) {
                         {item.description ?? "—"}
                       </TableCell>
                       <TableCell className="py-3 text-right tabular-nums">
+                        {/* Up to four decimals, like the PDF */}
                         {quantity != null
-                          ? quantity % 1 === 0
-                            ? quantity.toFixed(0)
-                            : quantity.toFixed(2)
+                          ? format.number(quantity, {
+                              maximumFractionDigits: 4,
+                              useGrouping: false,
+                            })
                           : "—"}
                       </TableCell>
                       <TableCell className="py-3 text-right text-muted-foreground">
