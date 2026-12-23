@@ -1,4 +1,4 @@
-import { addDays, format, subYears } from "date-fns";
+import { addDays, format, parseISO, subYears } from "date-fns";
 
 /**
  * The local calendar day `days` after today as "YYYY-MM-DD" — the format of
@@ -33,4 +33,19 @@ export function statsRange(
     default:
       return {};
   }
+}
+
+/** Whether an API value is a calendar day ("2026-12-08") rather than a timestamp. */
+export function isDateOnly(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+/**
+ * An API date for display. `new Date("2026-12-08")` is UTC midnight, so west of
+ * UTC it prints as the day before; a calendar day has to be read as a local one.
+ */
+export function parseApiDate(value: Date | string): Date {
+  return typeof value === "string" && isDateOnly(value)
+    ? parseISO(value)
+    : new Date(value);
 }

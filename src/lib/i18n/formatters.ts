@@ -3,6 +3,7 @@
 import { useFormatter, useLocale } from "next-intl";
 import { formatDistanceToNow } from "date-fns";
 import { de, enUS } from "date-fns/locale";
+import { parseApiDate } from "@/lib/dates";
 
 export function useFormatCurrency() {
   const format = useFormatter();
@@ -13,13 +14,13 @@ export function useFormatCurrency() {
 export function useFormatDate() {
   const format = useFormatter();
   return (date: Date | string) =>
-    format.dateTime(new Date(date), { dateStyle: "medium" });
+    format.dateTime(parseApiDate(date), { dateStyle: "medium" });
 }
 
 export function useFormatRelative() {
   const locale = useLocale();
   return (date: Date | string) =>
-    formatDistanceToNow(new Date(date), {
+    formatDistanceToNow(parseApiDate(date), {
       addSuffix: true,
       locale: locale === "de" ? de : enUS,
     });

@@ -70,6 +70,7 @@ import { useInvoicePdfPreview } from "./invoice-pdf-preview";
 import { useMe } from "@/lib/api/hooks/useMe";
 import { isTaxProfileComplete } from "@/lib/tax-profile";
 import { useFormatCurrency, useFormatDate } from "@/lib/i18n/formatters";
+import { isDateOnly, parseApiDate } from "@/lib/dates";
 import { ApiError } from "@/lib/api/errors";
 import type { components } from "@/lib/api/schema";
 import { toast } from "sonner";
@@ -697,9 +698,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
               {invoice.paidAt && (
                 <MetaRow
                   label={t("detail.metadata.paidOn")}
-                  value={format.dateTime(new Date(invoice.paidAt), {
-                    dateStyle: "medium",
-                  })}
+                  value={formatDate(invoice.paidAt)}
                 />
               )}
             </div>
@@ -922,9 +921,10 @@ function StatusTimeline({
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {step.timestamp
-                  ? format.dateTime(new Date(step.timestamp), {
+                  ? format.dateTime(parseApiDate(step.timestamp), {
                       dateStyle: "medium",
-                      timeStyle: "short",
+                      // paidAt is a calendar day, it has no time to show
+                      timeStyle: isDateOnly(step.timestamp) ? undefined : "short",
                     })
                   : step.done
                   ? "—"

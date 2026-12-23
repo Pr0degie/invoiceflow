@@ -41,7 +41,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { useFormatCurrency } from "@/lib/i18n/formatters";
+import { useFormatCurrency, useFormatDate } from "@/lib/i18n/formatters";
+import { parseApiDate } from "@/lib/dates";
 import {
   StatusIndicator,
   STATUS_COLORS,
@@ -62,6 +63,7 @@ export function InvoiceListView() {
   const locale = useLocale();
   const format = useFormatter();
   const formatCurrency = useFormatCurrency();
+  const formatDate = useFormatDate();
   const dateFnsLocale = locale === "de" ? de : enUS;
   const localePrefix = locale === "en" ? "" : `/${locale}`;
 
@@ -119,20 +121,12 @@ export function InvoiceListView() {
 
   function shortDate(dateStr?: string | null) {
     if (!dateStr) return "—";
-    return format.dateTime(new Date(dateStr), { month: "short", day: "numeric" });
-  }
-
-  function longDateTime(dateStr?: string | null) {
-    if (!dateStr) return "";
-    return format.dateTime(new Date(dateStr), {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
+    return format.dateTime(parseApiDate(dateStr), { month: "short", day: "numeric" });
   }
 
   function dueDateInfo(dueDate?: string | null, isOverdue?: boolean) {
     if (!dueDate) return { label: "—", overdue: false };
-    const label = formatDistanceToNow(new Date(dueDate), {
+    const label = formatDistanceToNow(parseApiDate(dueDate), {
       addSuffix: true,
       locale: dateFnsLocale,
     });
@@ -353,7 +347,7 @@ export function InvoiceListView() {
                               </span>
                             </TooltipTrigger>
                             <TooltipContent>
-                              {longDateTime(inv.issueDate)}
+                              {inv.issueDate ? formatDate(inv.issueDate) : ""}
                             </TooltipContent>
                           </Tooltip>
                         </TableCell>
