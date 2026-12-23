@@ -408,14 +408,19 @@ export function InvoiceDetailView({ id }: { id: string }) {
                     {t("detail.edit")}
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => setDeleteOpen(true)}
-                  className="text-red-600 focus:text-red-600 dark:text-red-400 dark:focus:text-red-400"
-                >
-                  <Trash2 className="mr-2 size-4" />
-                  {t("actions.delete")}
-                </DropdownMenuItem>
+                {/* A reopened draft keeps its number and can't be deleted */}
+                {!invoice.number && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => setDeleteOpen(true)}
+                      className="text-red-600 focus:text-red-600 dark:text-red-400 dark:focus:text-red-400"
+                    >
+                      <Trash2 className="mr-2 size-4" />
+                      {t("actions.delete")}
+                    </DropdownMenuItem>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           )}

@@ -172,7 +172,8 @@ export function InvoiceRowActions({ invoice }: InvoiceRowActionsProps) {
             </>
           )}
 
-          {status === "Draft" && (
+          {/* A reopened draft keeps its number and can't be deleted */}
+          {status === "Draft" && !invoice.number && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem
