@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import { useSwitchLocale } from "@/i18n/use-switch-locale";
 import { signOut } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -581,20 +583,7 @@ function SecurityTab() {
 function LanguageTab() {
   const t = useTranslations("app.settings");
   const locale = useLocale();
-  const router = useRouter();
-  const pathname = usePathname();
-
-  function switchLocale(next: string) {
-    if (next === locale) return;
-    let newPath: string;
-    if (next === "en") {
-      newPath = pathname.replace(/^\/de(\/|$)/, "/") || "/";
-    } else {
-      const stripped = pathname.replace(/^\/de(\/|$)/, "/");
-      newPath = `/de${stripped === "/" ? "" : stripped}`;
-    }
-    router.push(newPath);
-  }
+  const switchLocale = useSwitchLocale();
 
   const locales = [
     { code: "en", label: t("language.en") },

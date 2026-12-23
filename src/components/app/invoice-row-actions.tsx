@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import {
   MoreHorizontal,
   Eye,
@@ -53,9 +53,7 @@ interface InvoiceRowActionsProps {
 
 export function InvoiceRowActions({ invoice }: InvoiceRowActionsProps) {
   const t = useTranslations("invoices");
-  const locale = useLocale();
   const router = useRouter();
-  const localePrefix = locale === "en" ? "" : `/${locale}`;
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [finalizeOpen, setFinalizeOpen] = useState(false);
   // "" = no override → the server stamps its own today as Ausstellungsdatum
@@ -119,7 +117,7 @@ export function InvoiceRowActions({ invoice }: InvoiceRowActionsProps) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-[220px]" onClick={(e) => e.stopPropagation()}>
           <DropdownMenuItem
-            onClick={() => router.push(`${localePrefix}/app/invoices/${id}`)}
+            onClick={() => router.push(`/app/invoices/${id}`)}
           >
             <Eye className="mr-2 size-4" />
             {t("actions.view")}

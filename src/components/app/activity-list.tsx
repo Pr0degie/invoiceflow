@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import {
   Card,
   CardContent,
@@ -26,8 +26,6 @@ interface ActivityListProps {
 export function ActivityList({ invoices, loading }: ActivityListProps) {
   const t = useTranslations("dashboard.activity");
   const tInvoices = useTranslations("invoices");
-  const locale = useLocale();
-  const prefix = locale === "en" ? "" : "/de";
   const formatCurrency = useFormatCurrency();
   const formatRelative = useFormatRelative();
 
@@ -60,7 +58,7 @@ export function ActivityList({ invoices, loading }: ActivityListProps) {
             {invoices.map((inv) => (
               <li key={inv.id}>
                 <Link
-                  href={`${prefix}/app/invoices/${inv.id}`}
+                  href={`/app/invoices/${inv.id}`}
                   className="flex items-center gap-3 px-6 py-3 text-sm transition-colors hover:bg-accent/50"
                 >
                   <span
@@ -96,7 +94,7 @@ export function ActivityList({ invoices, loading }: ActivityListProps) {
 
       <CardFooter className="border-t pt-3">
         <Link
-          href={`${prefix}/app/invoices`}
+          href="/app/invoices"
           className="flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           {t("viewAll")}

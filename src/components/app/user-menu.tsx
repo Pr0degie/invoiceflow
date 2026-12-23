@@ -3,7 +3,7 @@
 import { signOut } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { usePathname, useRouter } from "next/navigation";
+import { useSwitchLocale } from "@/i18n/use-switch-locale";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,20 +41,7 @@ export function UserMenu({ name, email }: UserMenuProps) {
   const tLang = useTranslations("language");
   const { theme, setTheme } = useTheme();
   const locale = useLocale();
-  const pathname = usePathname();
-  const router = useRouter();
-
-  function switchLocale(next: string) {
-    if (next === locale) return;
-    let newPath: string;
-    if (next === "en") {
-      newPath = pathname.replace(/^\/de(\/|$)/, "/") || "/";
-    } else {
-      const stripped = pathname.replace(/^\/de(\/|$)/, "/");
-      newPath = `/de${stripped === "/" ? "" : stripped}`;
-    }
-    router.push(newPath);
-  }
+  const switchLocale = useSwitchLocale();
 
   async function handleSignOut() {
     await signOut({ callbackUrl: "/auth/login" });

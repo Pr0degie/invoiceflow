@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { LayoutDashboard, Receipt, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -14,13 +13,7 @@ const navItems = [
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("app.nav");
-  const locale = useLocale();
-  const rawPathname = usePathname();
-  const pathname = rawPathname.replace(/^\/de/, "") || "/";
-
-  function localePath(path: string) {
-    return locale === "en" ? path : `/de${path}`;
-  }
+  const pathname = usePathname(); // without the locale prefix
 
   function isActive(href: string, exact: boolean) {
     return exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
@@ -33,7 +26,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         return (
           <Link
             key={href}
-            href={localePath(href)}
+            href={href}
             onClick={onNavigate}
             className={cn(
               "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",

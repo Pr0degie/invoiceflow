@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useTranslations, useLocale, useFormatter } from "next-intl";
-import Link from "next/link";
+import { useTranslations, useFormatter } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import {
   Download,
   Eye,
@@ -80,8 +79,6 @@ type InvoiceStatus = components["schemas"]["InvoiceStatus"];
 
 export function InvoiceDetailView({ id }: { id: string }) {
   const t = useTranslations("invoices");
-  const locale = useLocale();
-  const localePrefix = locale === "en" ? "" : `/${locale}`;
   const router = useRouter();
   const format = useFormatter();
   const formatCurrency = useFormatCurrency();
@@ -113,7 +110,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
     const isNotFound =
       error instanceof ApiError && (error.isNotFound || error.status === 403);
     if (isNotFound) {
-      return <NotFoundState t={t} localePrefix={localePrefix} />;
+      return <NotFoundState t={t} />;
     }
     return (
       <Alert variant="destructive" className="max-w-lg">
@@ -133,7 +130,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
     );
   }
 
-  if (!invoice) return <NotFoundState t={t} localePrefix={localePrefix} />;
+  if (!invoice) return <NotFoundState t={t} />;
 
   const status = (invoice.status ?? "Draft") as InvoiceStatus;
   const displayStatus = getDisplayStatus(invoice);
@@ -174,7 +171,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
     cancelInvoice.mutate(invoiceId, {
       onSuccess: (storno) => {
         toast.success(t("storno.success", { number: storno.number ?? "" }));
-        router.push(`${localePrefix}/app/invoices/${storno.id}`);
+        router.push(`/app/invoices/${storno.id}`);
       },
     });
     setCancelOpen(false);
@@ -184,7 +181,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
     reopenInvoice.mutate(invoiceId, {
       onSuccess: (draft) => {
         toast.success(t("reopen.success", { number: draft.number ?? "" }));
-        router.push(`${localePrefix}/app/invoices/${invoiceId}/edit`);
+        router.push(`/app/invoices/${invoiceId}/edit`);
       },
     });
     setReopenOpen(false);
@@ -194,7 +191,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
     deleteInvoice.mutate(invoiceId, {
       onSuccess: () => {
         toast.success(t("deleteSuccess"));
-        router.push(`${localePrefix}/app/invoices`);
+        router.push("/app/invoices");
       },
     });
     setDeleteOpen(false);
@@ -208,7 +205,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
         className="flex items-center gap-1.5 text-sm text-muted-foreground print:hidden"
       >
         <Link
-          href={`${localePrefix}/app/invoices`}
+          href="/app/invoices"
           className="transition-colors hover:text-foreground"
         >
           {t("title")}
@@ -403,7 +400,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
               <DropdownMenuContent align="end" className="min-w-[180px]">
                 <DropdownMenuItem asChild>
                   <Link
-                    href={`${localePrefix}/app/invoices/${invoiceId}/edit`}
+                    href={`/app/invoices/${invoiceId}/edit`}
                   >
                     <Pencil className="mr-2 size-4" />
                     {t("detail.edit")}
@@ -433,7 +430,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-400 print:hidden">
           {t("form.finalize.profileIncomplete")}{" "}
           <Link
-            href={`${localePrefix}/app/settings?tab=tax`}
+            href="/app/settings?tab=tax"
             className="font-medium underline underline-offset-2"
           >
             {t("form.finalize.goToSettings")}
@@ -449,7 +446,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
           })}{" "}
           {invoice.cancellationOfId && (
             <Link
-              href={`${localePrefix}/app/invoices/${invoice.cancellationOfId}`}
+              href={`/app/invoices/${invoice.cancellationOfId}`}
               className="font-medium underline underline-offset-2"
             >
               {t("storno.viewOriginal")}
@@ -949,10 +946,8 @@ function MetaRow({ label, value }: { label: string; value: string }) {
 
 function NotFoundState({
   t,
-  localePrefix,
 }: {
   t: ReturnType<typeof useTranslations<"invoices">>;
-  localePrefix: string;
 }) {
   return (
     <div className="flex flex-col items-center gap-4 py-24 text-center">
@@ -966,7 +961,7 @@ function NotFoundState({
         </p>
       </div>
       <Button asChild variant="outline">
-        <Link href={`${localePrefix}/app/invoices`}>
+        <Link href="/app/invoices">
           {t("detail.backToList")}
         </Link>
       </Button>

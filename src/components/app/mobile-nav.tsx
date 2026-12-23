@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Menu, Receipt } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -23,8 +23,6 @@ interface MobileNavProps {
 export function MobileNav({ userName, userEmail }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const t = useTranslations("app.nav");
-  const locale = useLocale();
-  const prefix = locale === "en" ? "" : "/de";
 
   return (
     <>
@@ -43,7 +41,7 @@ export function MobileNav({ userName, userEmail }: MobileNavProps) {
           <SheetHeader className="flex-row items-center h-14 px-4 border-b border-border space-y-0 shrink-0">
             <SheetTitle asChild>
               <Link
-                href={`${prefix}/app`}
+                href="/app"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2 text-sm font-semibold"
               >
@@ -55,7 +53,7 @@ export function MobileNav({ userName, userEmail }: MobileNavProps) {
 
           <div className="flex flex-1 flex-col gap-3 p-3">
             <Button asChild className="w-full" size="sm">
-              <Link href={`${prefix}/app/invoices/new`} onClick={() => setOpen(false)}>
+              <Link href="/app/invoices/new" onClick={() => setOpen(false)}>
                 {t("newInvoice")}
               </Link>
             </Button>

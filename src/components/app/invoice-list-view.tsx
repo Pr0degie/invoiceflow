@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useTranslations, useLocale, useFormatter } from "next-intl";
-import Link from "next/link";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { formatDistanceToNow } from "date-fns";
 import { de, enUS } from "date-fns/locale";
 import {
@@ -65,7 +65,6 @@ export function InvoiceListView() {
   const formatCurrency = useFormatCurrency();
   const formatDate = useFormatDate();
   const dateFnsLocale = locale === "de" ? de : enUS;
-  const localePrefix = locale === "en" ? "" : `/${locale}`;
 
   const q = searchParams.get("q") ?? "";
   const statusParam = searchParams.get("status") ?? "";
@@ -163,7 +162,7 @@ export function InvoiceListView() {
   if (error) {
     return (
       <div className="space-y-4">
-        <PageHeader t={t} localePrefix={localePrefix} />
+        <PageHeader t={t} />
         <Alert variant="destructive">
           <AlertCircle className="size-4" />
           <AlertTitle>{t("error.title")}</AlertTitle>
@@ -186,7 +185,7 @@ export function InvoiceListView() {
     <TooltipProvider>
       <div className="space-y-4">
         {/* Header */}
-        <PageHeader t={t} localePrefix={localePrefix} />
+        <PageHeader t={t} />
 
         {/* Toolbar */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -230,7 +229,7 @@ export function InvoiceListView() {
               </p>
             </div>
             <Button asChild>
-              <Link href={`${localePrefix}/app/invoices/new`}>
+              <Link href="/app/invoices/new">
                 <Plus className="mr-2 size-4" />
                 {t("empty.cta")}
               </Link>
@@ -324,7 +323,7 @@ export function InvoiceListView() {
                         className="cursor-pointer hover:bg-muted/50"
                         onClick={() =>
                           router.push(
-                            `${localePrefix}/app/invoices/${inv.id}`
+                            `/app/invoices/${inv.id}`
                           )
                         }
                       >
@@ -391,7 +390,7 @@ export function InvoiceListView() {
                 return (
                   <Link
                     key={inv.id}
-                    href={`${localePrefix}/app/invoices/${inv.id}`}
+                    href={`/app/invoices/${inv.id}`}
                     className="flex items-center gap-3 rounded-lg border p-4 transition-colors hover:bg-muted/50"
                   >
                     <span
@@ -476,16 +475,14 @@ export function InvoiceListView() {
 
 function PageHeader({
   t,
-  localePrefix,
 }: {
   t: ReturnType<typeof useTranslations<"invoices">>;
-  localePrefix: string;
 }) {
   return (
     <div className="flex items-center justify-between gap-4">
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
       <Button asChild>
-        <Link href={`${localePrefix}/app/invoices/new`}>
+        <Link href="/app/invoices/new">
           <Plus className="mr-2 size-4" />
           {t("newInvoice")}
         </Link>

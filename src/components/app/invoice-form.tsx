@@ -3,9 +3,8 @@
 import { useEffect, useCallback, useState } from "react";
 import { useForm, useFieldArray, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
-import { useTranslations, useLocale } from "next-intl";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import {
   Plus,
   Trash2,
@@ -185,17 +184,15 @@ export function InvoiceFormCreate({ defaults }: { defaults?: { senderName?: stri
 /** Loads the invoice then renders the edit form. Used on /invoices/[id]/edit. */
 export function InvoiceFormEditLoader({ id }: { id: string }) {
   const t = useTranslations("invoices.form");
-  const locale = useLocale();
   const router = useRouter();
-  const localePrefix = locale === "en" ? "" : `/${locale}`;
   const { data: invoice, isLoading, error } = useInvoice(id);
 
   useEffect(() => {
     if (invoice && invoice.status !== "Draft") {
       toast.error(t("errors.notDraft"));
-      router.replace(`${localePrefix}/app/invoices/${id}`);
+      router.replace(`/app/invoices/${id}`);
     }
-  }, [invoice, id, localePrefix, router, t]);
+  }, [invoice, id, router, t]);
 
   if (isLoading) return <FormSkeleton />;
 
@@ -211,7 +208,7 @@ export function InvoiceFormEditLoader({ id }: { id: string }) {
             className="mt-2"
             asChild
           >
-            <Link href={`${localePrefix}/app/invoices`}>
+            <Link href="/app/invoices">
               {t("actions.cancel")}
             </Link>
           </Button>
@@ -237,9 +234,7 @@ function InvoiceForm(props: Props) {
 
   const t = useTranslations("invoices");
   const tf = useTranslations("invoices.form");
-  const locale = useLocale();
   const router = useRouter();
-  const localePrefix = locale === "en" ? "" : `/${locale}`;
   const formatCurrency = useFormatCurrency();
 
   const createInvoice = useCreateInvoice();
@@ -349,12 +344,12 @@ function InvoiceForm(props: Props) {
           );
         }
 
-        router.push(`${localePrefix}/app/invoices/${created.id}`);
+        router.push(`/app/invoices/${created.id}`);
       } catch {
         // toast already shown by the mutation's onError
       }
     },
-    [mode, invoice, isSmallBusiness, createInvoice, updateInvoice, finalizeInvoice, router, localePrefix, tf]
+    [mode, invoice, isSmallBusiness, createInvoice, updateInvoice, finalizeInvoice, router, tf]
   );
 
   // Cmd/Ctrl+Enter → save as draft, like the button: always the current
@@ -383,7 +378,7 @@ function InvoiceForm(props: Props) {
           <div>
             <nav className="mb-1 flex items-center gap-1.5 text-sm text-muted-foreground">
               <Link
-                href={`${localePrefix}/app/invoices`}
+                href="/app/invoices"
                 className="hover:text-foreground transition-colors"
               >
                 {t("title")}
@@ -392,7 +387,7 @@ function InvoiceForm(props: Props) {
                 <>
                   <ChevronRight className="size-3.5 shrink-0" />
                   <Link
-                    href={`${localePrefix}/app/invoices/${invoiceId}`}
+                    href={`/app/invoices/${invoiceId}`}
                     className="font-mono hover:text-foreground transition-colors"
                   >
                     {invNumber}
@@ -414,10 +409,10 @@ function InvoiceForm(props: Props) {
           {/* Actions */}
           <div className="flex flex-wrap items-center gap-2">
             {isDirty ? (
-              <DiscardButton localePrefix={localePrefix} tf={tf} />
+              <DiscardButton tf={tf} />
             ) : (
               <Button variant="outline" asChild>
-                <Link href={`${localePrefix}/app/invoices`}>
+                <Link href="/app/invoices">
                   {tf("actions.cancel")}
                 </Link>
               </Button>
@@ -449,7 +444,7 @@ function InvoiceForm(props: Props) {
           <div className="mx-auto mt-2 max-w-4xl text-xs text-amber-700 dark:text-amber-400">
             {tf("finalize.profileIncomplete")}{" "}
             <Link
-              href={`${localePrefix}/app/settings?tab=tax`}
+              href="/app/settings?tab=tax"
               className="font-medium underline underline-offset-2"
             >
               {tf("finalize.goToSettings")}
@@ -1192,10 +1187,8 @@ function FieldWrapper({
 }
 
 function DiscardButton({
-  localePrefix,
   tf,
 }: {
-  localePrefix: string;
   tf: ReturnType<typeof useTranslations<"invoices.form">>;
 }) {
   return (
@@ -1213,7 +1206,7 @@ function DiscardButton({
         <AlertDialogFooter>
           <AlertDialogCancel>{tf("discard.cancel")}</AlertDialogCancel>
           <AlertDialogAction asChild>
-            <Link href={`${localePrefix}/app/invoices`}>
+            <Link href="/app/invoices">
               {tf("discard.confirm")}
             </Link>
           </AlertDialogAction>

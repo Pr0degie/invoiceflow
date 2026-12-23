@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Receipt } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
@@ -9,19 +9,17 @@ import { UserMenu } from "./user-menu";
 interface AppSidebarProps {
   userName?: string | null;
   userEmail?: string | null;
-  locale: string;
 }
 
-export async function AppSidebar({ userName, userEmail, locale }: AppSidebarProps) {
+export async function AppSidebar({ userName, userEmail }: AppSidebarProps) {
   const t = await getTranslations("app.nav");
-  const prefix = locale === "en" ? "" : "/de";
 
   return (
     <aside className="hidden md:flex w-[220px] shrink-0 flex-col border-r border-border bg-card">
       {/* Logo */}
       <div className="flex h-14 shrink-0 items-center px-4 border-b border-border">
         <Link
-          href={`${prefix}/app`}
+          href="/app"
           className="flex items-center gap-2 text-sm font-semibold hover:opacity-80 transition-opacity"
         >
           <Receipt className="size-4 text-primary shrink-0" />
@@ -33,7 +31,7 @@ export async function AppSidebar({ userName, userEmail, locale }: AppSidebarProp
       <div className="flex flex-1 flex-col gap-3 p-3 overflow-y-auto">
         {/* Primary CTA */}
         <Button asChild className="w-full" size="sm">
-          <Link href={`${prefix}/app/invoices/new`}>{t("newInvoice")}</Link>
+          <Link href="/app/invoices/new">{t("newInvoice")}</Link>
         </Button>
 
         <Separator />

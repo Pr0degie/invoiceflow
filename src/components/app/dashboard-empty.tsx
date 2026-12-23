@@ -1,14 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { FileText } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 export function DashboardEmpty() {
   const t = useTranslations("dashboard");
-  const locale = useLocale();
-  const prefix = locale === "en" ? "" : "/de";
 
   return (
     <div className="flex flex-col items-center justify-center py-24 text-center">
@@ -22,7 +20,7 @@ export function DashboardEmpty() {
         {t("empty.description")}
       </p>
       <Button asChild className="mt-8">
-        <Link href={`${prefix}/app/invoices/new`}>{t("empty.cta")}</Link>
+        <Link href="/app/invoices/new">{t("empty.cta")}</Link>
       </Button>
     </div>
   );

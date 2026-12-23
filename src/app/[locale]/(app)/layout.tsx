@@ -20,11 +20,7 @@ export default async function AppLayout({
   }
 
   return (
-    <AppShell
-      userName={user.name}
-      userEmail={user.email}
-      locale={locale}
-    >
+    <AppShell userName={user.name} userEmail={user.email}>
       {children}
     </AppShell>
   );
