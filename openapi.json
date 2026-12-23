@@ -45,7 +45,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -117,6 +124,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -152,6 +169,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MessageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
                 }
               }
             }
@@ -192,7 +219,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -233,7 +267,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -272,6 +313,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MessageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
                 }
               }
             }
@@ -323,6 +374,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -354,6 +415,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -425,7 +496,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -496,7 +574,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -565,7 +650,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -613,7 +705,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -677,7 +776,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -788,6 +894,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -884,7 +1000,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -1087,6 +1210,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1192,15 +1325,21 @@
         "additionalProperties": false
       },
       "ChangePasswordDto": {
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
         "type": "object",
         "properties": {
           "currentPassword": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
           },
           "newPassword": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 128,
+            "minLength": 8,
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -1335,7 +1474,7 @@
           },
           "quantity": {
             "maximum": 1000000,
-            "minimum": 0.001,
+            "minimum": 1,
             "type": "number",
             "format": "double"
           },
@@ -1378,13 +1517,19 @@
         "additionalProperties": false
       },
       "ForgotPasswordDto": {
+        "required": [
+          "email"
+        ],
         "type": "object",
         "properties": {
           "email": {
+            "maxLength": 256,
+            "minLength": 1,
             "type": "string",
-            "nullable": true
+            "format": "email"
           },
           "locale": {
+            "maxLength": 10,
             "type": "string",
             "nullable": true
           }
@@ -1598,15 +1743,22 @@
         "additionalProperties": false
       },
       "LoginDto": {
+        "required": [
+          "email",
+          "password"
+        ],
         "type": "object",
         "properties": {
           "email": {
+            "maxLength": 256,
+            "minLength": 1,
             "type": "string",
-            "nullable": true
+            "format": "email"
           },
           "password": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -1640,31 +1792,45 @@
         "additionalProperties": false
       },
       "RefreshRequestDto": {
+        "required": [
+          "refreshToken"
+        ],
         "type": "object",
         "properties": {
           "refreshToken": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
           }
         },
         "additionalProperties": false
       },
       "RegisterDto": {
+        "required": [
+          "email",
+          "name",
+          "password"
+        ],
         "type": "object",
         "properties": {
           "email": {
+            "maxLength": 256,
+            "minLength": 1,
             "type": "string",
-            "nullable": true
+            "format": "email"
           },
           "password": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 128,
+            "minLength": 8,
+            "type": "string"
           },
           "name": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 200,
+            "minLength": 2,
+            "type": "string"
           },
           "locale": {
+            "maxLength": 10,
             "type": "string",
             "nullable": true
           }
@@ -1672,13 +1838,19 @@
         "additionalProperties": false
       },
       "ResendVerificationDto": {
+        "required": [
+          "email"
+        ],
         "type": "object",
         "properties": {
           "email": {
+            "maxLength": 256,
+            "minLength": 1,
             "type": "string",
-            "nullable": true
+            "format": "email"
           },
           "locale": {
+            "maxLength": 10,
             "type": "string",
             "nullable": true
           }
@@ -1686,15 +1858,21 @@
         "additionalProperties": false
       },
       "ResetPasswordDto": {
+        "required": [
+          "newPassword",
+          "token"
+        ],
         "type": "object",
         "properties": {
           "token": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
           },
           "newPassword": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 128,
+            "minLength": 8,
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -1769,22 +1947,28 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 200,
+            "minLength": 2,
             "type": "string",
             "nullable": true
           },
           "defaultSenderName": {
+            "maxLength": 200,
             "type": "string",
             "nullable": true
           },
           "defaultSenderAddress": {
+            "maxLength": 200,
             "type": "string",
             "nullable": true
           },
           "taxNumber": {
+            "maxLength": 50,
             "type": "string",
             "nullable": true
           },
           "vatId": {
+            "maxLength": 20,
             "type": "string",
             "nullable": true
           },
@@ -1793,34 +1977,42 @@
             "nullable": true
           },
           "street": {
+            "maxLength": 200,
             "type": "string",
             "nullable": true
           },
           "postalCode": {
+            "maxLength": 20,
             "type": "string",
             "nullable": true
           },
           "city": {
+            "maxLength": 100,
             "type": "string",
             "nullable": true
           },
           "country": {
+            "maxLength": 100,
             "type": "string",
             "nullable": true
           },
           "phone": {
+            "maxLength": 30,
             "type": "string",
             "nullable": true
           },
           "iban": {
+            "maxLength": 34,
             "type": "string",
             "nullable": true
           },
           "bic": {
+            "maxLength": 11,
             "type": "string",
             "nullable": true
           },
           "bankName": {
+            "maxLength": 100,
             "type": "string",
             "nullable": true
           }
@@ -1912,12 +2104,39 @@
         },
         "additionalProperties": false
       },
+      "ValidationErrorResponse": {
+        "required": [
+          "error",
+          "errors"
+        ],
+        "type": "object",
+        "properties": {
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "VerifyEmailDto": {
+        "required": [
+          "token"
+        ],
         "type": "object",
         "properties": {
           "token": {
-            "type": "string",
-            "nullable": true
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
           }
         },
         "additionalProperties": false

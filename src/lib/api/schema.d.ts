@@ -43,7 +43,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
+                        "application/json": components["schemas"]["ErrorResponse"] | components["schemas"]["ValidationErrorResponse"];
                     };
                 };
                 /** @description Conflict */
@@ -94,6 +94,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["AuthResponseDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationErrorResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -155,6 +164,15 @@ export interface paths {
                         "application/json": components["schemas"]["MessageResponseDto"];
                     };
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationErrorResponse"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -200,7 +218,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
+                        "application/json": components["schemas"]["ErrorResponse"] | components["schemas"]["ValidationErrorResponse"];
                     };
                 };
             };
@@ -248,7 +266,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
+                        "application/json": components["schemas"]["ErrorResponse"] | components["schemas"]["ValidationErrorResponse"];
                     };
                 };
             };
@@ -292,6 +310,15 @@ export interface paths {
                         "application/json": components["schemas"]["MessageResponseDto"];
                     };
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationErrorResponse"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -331,6 +358,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["AuthResponseDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationErrorResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -380,6 +416,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationErrorResponse"];
+                    };
                 };
             };
         };
@@ -486,7 +531,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
+                        "application/json": components["schemas"]["ErrorResponse"] | components["schemas"]["ValidationErrorResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -539,7 +584,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
+                        "application/json": components["schemas"]["ErrorResponse"] | components["schemas"]["ValidationErrorResponse"];
                     };
                 };
                 /** @description Unauthorized */
@@ -626,7 +671,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
+                        "application/json": components["schemas"]["ErrorResponse"] | components["schemas"]["ValidationErrorResponse"];
                     };
                 };
             };
@@ -675,7 +720,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
+                        "application/json": components["schemas"]["ErrorResponse"] | components["schemas"]["ValidationErrorResponse"];
                     };
                 };
             };
@@ -711,7 +756,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
+                        "application/json": components["schemas"]["ErrorResponse"] | components["schemas"]["ValidationErrorResponse"];
                     };
                 };
             };
@@ -784,6 +829,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["InvoiceResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationErrorResponse"];
                     };
                 };
                 /** @description Not Found */
@@ -891,7 +945,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
+                        "application/json": components["schemas"]["ErrorResponse"] | components["schemas"]["ValidationErrorResponse"];
                     };
                 };
                 /** @description Not Found */
@@ -1078,6 +1132,15 @@ export interface paths {
                         "application/json": components["schemas"]["InvoiceResponse"];
                     };
                 };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationErrorResponse"];
+                    };
+                };
                 /** @description Not Found */
                 404: {
                     headers: {
@@ -1209,8 +1272,8 @@ export interface components {
             user?: components["schemas"]["UserDto"];
         };
         ChangePasswordDto: {
-            currentPassword?: string | null;
-            newPassword?: string | null;
+            currentPassword: string;
+            newPassword: string;
         };
         CreateInvoiceRequest: {
             senderName: string;
@@ -1258,7 +1321,8 @@ export interface components {
             issueDate?: string | null;
         };
         ForgotPasswordDto: {
-            email?: string | null;
+            /** Format: email */
+            email: string;
             locale?: string | null;
         };
         InvoiceResponse: {
@@ -1332,8 +1396,9 @@ export interface components {
             displayMode?: components["schemas"]["LineItemDisplayMode"];
         };
         LoginDto: {
-            email?: string | null;
-            password?: string | null;
+            /** Format: email */
+            email: string;
+            password: string;
         };
         MessageResponseDto: {
             message?: string | null;
@@ -1346,21 +1411,23 @@ export interface components {
             finalized?: number;
         };
         RefreshRequestDto: {
-            refreshToken?: string | null;
+            refreshToken: string;
         };
         RegisterDto: {
-            email?: string | null;
-            password?: string | null;
-            name?: string | null;
+            /** Format: email */
+            email: string;
+            password: string;
+            name: string;
             locale?: string | null;
         };
         ResendVerificationDto: {
-            email?: string | null;
+            /** Format: email */
+            email: string;
             locale?: string | null;
         };
         ResetPasswordDto: {
-            token?: string | null;
-            newPassword?: string | null;
+            token: string;
+            newPassword: string;
         };
         StatsDto: {
             /** Format: double */
@@ -1427,8 +1494,14 @@ export interface components {
             bic?: string | null;
             bankName?: string | null;
         };
+        ValidationErrorResponse: {
+            error: string;
+            errors: {
+                [key: string]: string[];
+            };
+        };
         VerifyEmailDto: {
-            token?: string | null;
+            token: string;
         };
     };
     responses: never;

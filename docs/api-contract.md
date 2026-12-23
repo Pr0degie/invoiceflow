@@ -405,8 +405,9 @@ empty error body any more.
 > Applies from invoice-api PR #8 (`fix/uniform-error-shape`). Before it,
 > validation errors came back as ASP.NET's problem-details object and the
 > middleware `401` and every `429` had an empty body. `openapi.json` and the
-> generated types describe the new shape since 2026-12-08 (`ErrorResponse`);
-> the `errors` map of `validation_failed` is not part of the spec.
+> generated types describe the new shape since 2026-12-08 (`ErrorResponse`)
+> and the `errors` map since 2026-12-23 (`ValidationErrorResponse`, the 400 of
+> every operation that takes a body or query parameters).
 
 ---
 
