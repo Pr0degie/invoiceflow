@@ -20,9 +20,7 @@ import {
   FileCode,
   LockOpen,
 } from "lucide-react";
-import { format as formatDateFns } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
@@ -65,11 +63,12 @@ import {
   useCancelInvoice,
   useReopenInvoice,
 } from "@/lib/api/hooks/useInvoices";
+import { FinalizeInvoiceDialog } from "./finalize-invoice-dialog";
 import { useInvoicePdfPreview } from "./invoice-pdf-preview";
 import { useMe } from "@/lib/api/hooks/useMe";
 import { isTaxProfileComplete } from "@/lib/tax-profile";
 import { useFormatCurrency, useFormatDate } from "@/lib/i18n/formatters";
-import { isDateOnly, issueDateRange, parseApiDate } from "@/lib/dates";
+import { isDateOnly, parseApiDate } from "@/lib/dates";
 import { ApiError } from "@/lib/api/errors";
 import type { components } from "@/lib/api/schema";
 import { toast } from "sonner";
@@ -97,8 +96,6 @@ export function InvoiceDetailView({ id }: { id: string }) {
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [finalizeOpen, setFinalizeOpen] = useState(false);
-  // "" = no override → the server stamps its own today as Ausstellungsdatum
-  const [finalizeIssueDate, setFinalizeIssueDate] = useState("");
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reopenOpen, setReopenOpen] = useState(false);
   // GoBD gate: the user must explicitly confirm the invoice never left the house
@@ -145,8 +142,6 @@ export function InvoiceDetailView({ id }: { id: string }) {
   const smallBusiness =
     invoice.isSmallBusiness || (status === "Draft" && !!me?.isSmallBusiness);
   const profileComplete = isTaxProfileComplete(me);
-  const todayIso = formatDateFns(new Date(), "yyyy-MM-dd");
-  const issueDates = issueDateRange(invoice.number, todayIso);
 
   function handleStatusChange(newStatus: InvoiceStatus) {
     updateStatus.mutate(
@@ -155,9 +150,9 @@ export function InvoiceDetailView({ id }: { id: string }) {
     );
   }
 
-  function handleFinalize() {
+  function handleFinalize(issueDate: string | undefined) {
     finalizeInvoice.mutate(
-      { id: invoiceId, issueDate: finalizeIssueDate || undefined },
+      { id: invoiceId, issueDate },
       {
         onSuccess: (finalized) =>
           toast.success(
@@ -309,10 +304,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
           {/* Draft: finalize (assigns the number, freezes the invoice) */}
           {status === "Draft" && (
             <Button
-              onClick={() => {
-                setFinalizeIssueDate("");
-                setFinalizeOpen(true);
-              }}
+              onClick={() => setFinalizeOpen(true)}
               disabled={finalizeInvoice.isPending || !profileComplete}
             >
               {finalizeInvoice.isPending ? (
@@ -707,45 +699,12 @@ export function InvoiceDetailView({ id }: { id: string }) {
       {/* PDF preview dialog (desktop; small viewports open a new tab) */}
       {pdfPreview.dialog}
 
-      {/* Finalize confirmation — after this the invoice is immutable */}
-      <AlertDialog open={finalizeOpen} onOpenChange={setFinalizeOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("form.finalize.title")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("form.finalize.description")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {/* Ausstellungsdatum: today unless overridden (current year up to today,
-              a reopened invoice also the year of its number) */}
-          <div className="space-y-1.5">
-            <Label htmlFor="finalize-issue-date">
-              {t("form.finalize.issueDateLabel")}
-            </Label>
-            <Input
-              id="finalize-issue-date"
-              type="date"
-              min={issueDates.min}
-              max={todayIso}
-              value={finalizeIssueDate || todayIso}
-              onChange={(e) => setFinalizeIssueDate(e.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              {issueDates.numberYear
-                ? t("form.finalize.issueDateHintReopened", {
-                    year: issueDates.numberYear,
-                  })
-                : t("form.finalize.issueDateHint")}
-            </p>
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("form.finalize.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleFinalize}>
-              {t("form.finalize.confirm")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <FinalizeInvoiceDialog
+        open={finalizeOpen}
+        onOpenChange={setFinalizeOpen}
+        invoiceNumber={invoice.number}
+        onConfirm={handleFinalize}
+      />
 
       {/* Reopen confirmation — audited GoBD exception, only for unsent invoices */}
       <AlertDialog

@@ -29,10 +29,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { format as formatDateFns } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   useUpdateInvoiceStatus,
   useDeleteInvoice,
@@ -40,8 +37,8 @@ import {
   useFinalizeInvoice,
   useCancelInvoice,
 } from "@/lib/api/hooks/useInvoices";
+import { FinalizeInvoiceDialog } from "./finalize-invoice-dialog";
 import { useInvoicePdfPreview } from "./invoice-pdf-preview";
-import { issueDateRange } from "@/lib/dates";
 import type { components } from "@/lib/api/schema";
 import { toast } from "sonner";
 
@@ -57,8 +54,6 @@ export function InvoiceRowActions({ invoice }: InvoiceRowActionsProps) {
   const router = useRouter();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [finalizeOpen, setFinalizeOpen] = useState(false);
-  // "" = no override → the server stamps its own today as Ausstellungsdatum
-  const [finalizeIssueDate, setFinalizeIssueDate] = useState("");
   const [cancelOpen, setCancelOpen] = useState(false);
 
   const updateStatus = useUpdateInvoiceStatus();
@@ -72,12 +67,9 @@ export function InvoiceRowActions({ invoice }: InvoiceRowActionsProps) {
   const isCancellation = invoice.type === "Cancellation";
   const id = invoice.id!;
 
-  const todayIso = formatDateFns(new Date(), "yyyy-MM-dd");
-  const issueDates = issueDateRange(invoice.number, todayIso);
-
-  function handleFinalize() {
+  function handleFinalize(issueDate: string | undefined) {
     finalizeInvoice.mutate(
-      { id, issueDate: finalizeIssueDate || undefined },
+      { id, issueDate },
       {
         onSuccess: (finalized) =>
           toast.success(
@@ -142,12 +134,7 @@ export function InvoiceRowActions({ invoice }: InvoiceRowActionsProps) {
           </DropdownMenuItem>
 
           {status === "Draft" && (
-            <DropdownMenuItem
-              onClick={() => {
-                setFinalizeIssueDate("");
-                setFinalizeOpen(true);
-              }}
-            >
+            <DropdownMenuItem onClick={() => setFinalizeOpen(true)}>
               <FileCheck className="mr-2 size-4" />
               {t("actions.finalize")}
             </DropdownMenuItem>
@@ -192,44 +179,12 @@ export function InvoiceRowActions({ invoice }: InvoiceRowActionsProps) {
           rendered as a sibling so closing the dropdown doesn't unmount it */}
       {pdfPreview.dialog}
 
-      <AlertDialog open={finalizeOpen} onOpenChange={setFinalizeOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("form.finalize.title")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("form.finalize.description")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {/* Ausstellungsdatum: today unless overridden (current year up to today,
-              a reopened invoice also the year of its number) */}
-          <div className="space-y-1.5">
-            <Label htmlFor={`finalize-issue-date-${id}`}>
-              {t("form.finalize.issueDateLabel")}
-            </Label>
-            <Input
-              id={`finalize-issue-date-${id}`}
-              type="date"
-              min={issueDates.min}
-              max={todayIso}
-              value={finalizeIssueDate || todayIso}
-              onChange={(e) => setFinalizeIssueDate(e.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              {issueDates.numberYear
-                ? t("form.finalize.issueDateHintReopened", {
-                    year: issueDates.numberYear,
-                  })
-                : t("form.finalize.issueDateHint")}
-            </p>
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("form.finalize.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleFinalize}>
-              {t("form.finalize.confirm")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <FinalizeInvoiceDialog
+        open={finalizeOpen}
+        onOpenChange={setFinalizeOpen}
+        invoiceNumber={invoice.number}
+        onConfirm={handleFinalize}
+      />
 
       <AlertDialog open={cancelOpen} onOpenChange={setCancelOpen}>
         <AlertDialogContent>

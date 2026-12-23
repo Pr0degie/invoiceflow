@@ -61,6 +61,12 @@ Related, not a query hook: `useInvoicePdfPreview()`
 `/api/backend/.../pdf` fetch as the download, blob shown in an iframe dialog
 (new tab on small viewports).
 
+Finalizing always goes through `FinalizeInvoiceDialog`
+(`src/components/app/finalize-invoice-dialog.tsx`): one dialog with one
+issue-date field for the detail view, the list's row menu and "Save & finalize"
+in the invoice form. In the form, the draft's own `issueDate` is saved with the
+draft; the date from the dialog is the one that goes to `/finalize`.
+
 ### API client
 
 `src/lib/api/client.ts` — typed with `openapi-fetch` against generated `schema.d.ts`.

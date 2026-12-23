@@ -75,6 +75,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { FinalizeInvoiceDialog } from "./finalize-invoice-dialog";
 import type { components } from "@/lib/api/schema";
 
 type Invoice = components["schemas"]["InvoiceResponse"];
@@ -319,7 +320,11 @@ function InvoiceForm(props: Props) {
   }, [isDirty]);
 
   const onSubmit = useCallback(
-    async (values: InvoiceFormValues, intent: "draft" | "finalize") => {
+    async (
+      values: InvoiceFormValues,
+      intent: "draft" | "finalize",
+      finalIssueDate?: string
+    ) => {
       const apiData = mapFormToApi(values, isSmallBusiness);
 
       try {
@@ -335,8 +340,11 @@ function InvoiceForm(props: Props) {
         }
 
         if (intent === "finalize") {
-          // No issueDate override: the server stamps today as Ausstellungsdatum
-          const finalized = await finalizeInvoice.mutateAsync({ id: created.id! });
+          // The date from the dialog, not the draft's own values.issueDate
+          const finalized = await finalizeInvoice.mutateAsync({
+            id: created.id!,
+            issueDate: finalIssueDate,
+          });
           toast.success(tf("success.finalized", { number: finalized.number ?? "" }));
         } else {
           toast.success(
@@ -453,32 +461,16 @@ function InvoiceForm(props: Props) {
         )}
       </div>
 
-      {/* Finalize confirmation — after this the invoice is immutable */}
-      <AlertDialog
+      <FinalizeInvoiceDialog
         open={!!pendingFinalize}
         onOpenChange={(open) => !open && setPendingFinalize(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{tf("finalize.title")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {tf("finalize.description")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{tf("finalize.cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                const values = pendingFinalize;
-                setPendingFinalize(null);
-                if (values) onSubmit(values, "finalize");
-              }}
-            >
-              {tf("finalize.confirm")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        invoiceNumber={invNumber}
+        onConfirm={(issueDate) => {
+          const values = pendingFinalize;
+          setPendingFinalize(null);
+          if (values) onSubmit(values, "finalize", issueDate);
+        }}
+      />
 
       {/* Form body */}
       <form
