@@ -175,6 +175,10 @@ POST   /api/invoices                    → Invoice     (status starts as Draft,
 GET    /api/invoices/{id}               → Invoice
 PUT    /api/invoices/{id}               → Invoice     (Draft only — 409 otherwise)
 
+  Status rules also hold for concurrent requests on one invoice (double click,
+  edit during a finalization): the request that comes second gets the same 409
+  as if it had been sent a moment later.
+
 POST   /api/invoices/{id}/finalize      → Invoice     (Draft only)
   body (OPTIONAL): { issueDate?: "YYYY-MM-DD" }
   Sets the legal Ausstellungsdatum: today by default, or the explicit issueDate
