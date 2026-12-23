@@ -69,7 +69,7 @@ import { useInvoicePdfPreview } from "./invoice-pdf-preview";
 import { useMe } from "@/lib/api/hooks/useMe";
 import { isTaxProfileComplete } from "@/lib/tax-profile";
 import { useFormatCurrency, useFormatDate } from "@/lib/i18n/formatters";
-import { isDateOnly, parseApiDate } from "@/lib/dates";
+import { isDateOnly, issueDateRange, parseApiDate } from "@/lib/dates";
 import { ApiError } from "@/lib/api/errors";
 import type { components } from "@/lib/api/schema";
 import { toast } from "sonner";
@@ -146,6 +146,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
     invoice.isSmallBusiness || (status === "Draft" && !!me?.isSmallBusiness);
   const profileComplete = isTaxProfileComplete(me);
   const todayIso = formatDateFns(new Date(), "yyyy-MM-dd");
+  const issueDates = issueDateRange(invoice.number, todayIso);
 
   function handleStatusChange(newStatus: InvoiceStatus) {
     updateStatus.mutate(
@@ -715,7 +716,8 @@ export function InvoiceDetailView({ id }: { id: string }) {
               {t("form.finalize.description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {/* Ausstellungsdatum: today unless overridden (current year, up to today) */}
+          {/* Ausstellungsdatum: today unless overridden (current year up to today,
+              a reopened invoice also the year of its number) */}
           <div className="space-y-1.5">
             <Label htmlFor="finalize-issue-date">
               {t("form.finalize.issueDateLabel")}
@@ -723,13 +725,17 @@ export function InvoiceDetailView({ id }: { id: string }) {
             <Input
               id="finalize-issue-date"
               type="date"
-              min={`${todayIso.slice(0, 4)}-01-01`}
+              min={issueDates.min}
               max={todayIso}
               value={finalizeIssueDate || todayIso}
               onChange={(e) => setFinalizeIssueDate(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              {t("form.finalize.issueDateHint")}
+              {issueDates.numberYear
+                ? t("form.finalize.issueDateHintReopened", {
+                    year: issueDates.numberYear,
+                  })
+                : t("form.finalize.issueDateHint")}
             </p>
           </div>
           <AlertDialogFooter>

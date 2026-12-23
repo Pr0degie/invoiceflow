@@ -35,6 +35,23 @@ export function statsRange(
   }
 }
 
+/**
+ * Earliest issue date the finalize dialog offers. The API takes days of the
+ * current year; a reopened invoice keeps its number ("2026-001", older ones
+ * "INV-2026-0001") and may also carry a date in the year of that number.
+ * `numberYear` is set only when that year is an earlier one. Further back than
+ * last year, the years in between stay selectable and the API answers 400.
+ */
+export function issueDateRange(
+  invoiceNumber: string | null | undefined,
+  today: string
+): { min: string; numberYear: string | null } {
+  const currentYear = today.slice(0, 4);
+  const year = /^(?:INV-)?(\d{4})-\d+$/.exec(invoiceNumber ?? "")?.[1];
+  const numberYear = year && year < currentYear ? year : null;
+  return { min: `${numberYear ?? currentYear}-01-01`, numberYear };
+}
+
 /** Whether an API value is a calendar day ("2026-12-08") rather than a timestamp. */
 export function isDateOnly(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value);

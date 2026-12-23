@@ -182,12 +182,16 @@ PUT    /api/invoices/{id}               → Invoice     (Draft only — 409 othe
 
   Status rules also hold for concurrent requests on one invoice (double click,
   edit during a finalization): the request that comes second gets the same 409
-  as if it had been sent a moment later.
+  as if it had been sent a moment later. PUT and /finalize wait for each other,
+  so the archived PDF/XML always matches the stored invoice; of two edits of one
+  draft, the later one wins.
 
 POST   /api/invoices/{id}/finalize      → Invoice     (Draft only)
   body (OPTIONAL): { issueDate?: "YYYY-MM-DD" }
   Sets the legal Ausstellungsdatum: today by default, or the explicit issueDate
-  (400 if in the future or before the current year, Europe/Berlin). dueDate shifts to keep the draft's payment-term span
+  (400 if in the future or before the current year, Europe/Berlin; a reopened
+  invoice may also carry a date in the year of the number it keeps, see below).
+  dueDate shifts to keep the draft's payment-term span
   (dueDate − issueDate, clamped to ≥ 0). The invoice-number year derives from
   the FINAL issueDate. Assigns the sequential number, snapshots isSmallBusiness
   (§ 19 → taxRate forced to 0), renders + archives the PDF, sets status
@@ -202,7 +206,9 @@ POST   /api/invoices/{id}/finalize      → Invoice     (Draft only)
   Afterwards the invoice is IMMUTABLE — corrections go through /cancel
   (or, ONLY before dispatch, /reopen).
   Re-finalizing a reopened invoice REUSES its existing number (no new draw
-  from the sequence) and re-archives the PDF.
+  from the sequence) and re-archives the PDF. Its issueDate may lie in the
+  current year or in the year of that number: 2026-004, reopened in January
+  2027, can keep a 2026 date. Any other year → 400.
 
 POST   /api/invoices/{id}/reopen        → Invoice     (Finalized only)
   Audited GoBD exception (ADR 0003 in invoice-api): resets Finalized → Draft

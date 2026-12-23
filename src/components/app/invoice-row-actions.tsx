@@ -41,6 +41,7 @@ import {
   useCancelInvoice,
 } from "@/lib/api/hooks/useInvoices";
 import { useInvoicePdfPreview } from "./invoice-pdf-preview";
+import { issueDateRange } from "@/lib/dates";
 import type { components } from "@/lib/api/schema";
 import { toast } from "sonner";
 
@@ -72,6 +73,7 @@ export function InvoiceRowActions({ invoice }: InvoiceRowActionsProps) {
   const id = invoice.id!;
 
   const todayIso = formatDateFns(new Date(), "yyyy-MM-dd");
+  const issueDates = issueDateRange(invoice.number, todayIso);
 
   function handleFinalize() {
     finalizeInvoice.mutate(
@@ -198,7 +200,8 @@ export function InvoiceRowActions({ invoice }: InvoiceRowActionsProps) {
               {t("form.finalize.description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {/* Ausstellungsdatum: today unless overridden (current year, up to today) */}
+          {/* Ausstellungsdatum: today unless overridden (current year up to today,
+              a reopened invoice also the year of its number) */}
           <div className="space-y-1.5">
             <Label htmlFor={`finalize-issue-date-${id}`}>
               {t("form.finalize.issueDateLabel")}
@@ -206,13 +209,17 @@ export function InvoiceRowActions({ invoice }: InvoiceRowActionsProps) {
             <Input
               id={`finalize-issue-date-${id}`}
               type="date"
-              min={`${todayIso.slice(0, 4)}-01-01`}
+              min={issueDates.min}
               max={todayIso}
               value={finalizeIssueDate || todayIso}
               onChange={(e) => setFinalizeIssueDate(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              {t("form.finalize.issueDateHint")}
+              {issueDates.numberYear
+                ? t("form.finalize.issueDateHintReopened", {
+                    year: issueDates.numberYear,
+                  })
+                : t("form.finalize.issueDateHint")}
             </p>
           </div>
           <AlertDialogFooter>
