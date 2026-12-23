@@ -190,8 +190,10 @@ POST   /api/invoices/{id}/finalize      → Invoice     (Draft only)
   (XRechnung 3.0, EN 16931 CII XML) — see /xml below. 409 when: not a Draft,
   sender tax profile incomplete (now also requires phone), no service
   date/period, OR the recipient lacks a structured address (street+postalCode
-  +city) or email (BT-49). buyerReference defaults to "-", recipient country to
-  "DE".
+  +city) or email (BT-49), OR a country is unknown: recipientCountryCode has to
+  be a two-letter ISO 3166-1 code, the profile's country one of those or the
+  German/English name of a DACH country. buyerReference defaults to "-", an
+  empty recipient country to "DE".
   Afterwards the invoice is IMMUTABLE — corrections go through /cancel
   (or, ONLY before dispatch, /reopen).
   Re-finalizing a reopened invoice REUSES its existing number (no new draw
