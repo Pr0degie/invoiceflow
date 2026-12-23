@@ -51,16 +51,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   // Self-contained server bundle for the Docker image (node server.js) —
-  // the runtime stage copies .next/standalone + .next/static + public only.
+  // the runtime stage copies .next/standalone + .next/static only.
   output: "standalone",
   // No "X-Powered-By: Next.js" — nothing needs it, scanners use it.
   poweredByHeader: false,
-  allowedDevOrigins: ["192.168.178.30"],
-  experimental: {
-    serverActions: {
-      allowedOrigins: ["localhost:3000"],
-    },
-  },
   // NOTE: the former `/api/backend/:path*` rewrite is gone — the auth proxy
   // route handler in src/app/api/backend/[...path]/route.ts serves that path
   // now and injects the Authorization header server-side.
