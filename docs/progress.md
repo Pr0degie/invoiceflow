@@ -4,6 +4,25 @@ Newest first. One entry per prompt/work package.
 
 ---
 
+## 2026-12-23 — Audit of both repos (no code changes)
+
+**Result.** `docs/audit-2026-12-23.md` here and
+`../invoice-api/docs/audit-2026-12-23.md`: docs against code, bugs and
+security, dead code. Only docs were corrected (`docs/api-contract.md`,
+`docs/auth.md`); no source file was touched, so nothing visual changed.
+
+**Checks.** tsc, lint and 31/31 tests green. `npm run build` could not run in
+the audit environment (Google Fonts not reachable), which is why no code was
+changed.
+
+**Most relevant findings.** `npm audit` reports a high advisory for
+`es-toolkit` (via recharts), so the CI audit step fails on the next run
+(B-01); the "tax profile complete" check lacks the phone number (B-02);
+Ctrl+Enter in the invoice form can save a Kleinunternehmer draft with 19 %
+(B-03).
+
+---
+
 ## 2026-12-08 — API types for the uniform error shape (no visual changes)
 
 **Types.** `openapi.json` refreshed from the running local invoice-api
