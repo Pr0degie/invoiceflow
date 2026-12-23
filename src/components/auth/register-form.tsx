@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { savePendingEmail } from "@/lib/auth/pending-email";
 
 export function RegisterForm() {
   const t = useTranslations("auth.signUp");
@@ -96,7 +97,8 @@ export function RegisterForm() {
 
     // Registration no longer logs in (backend returns 403 until verified).
     // Send the user to "check your inbox" with a resend option.
-    router.push(`/auth/check-email?email=${encodeURIComponent(form.email)}`);
+    savePendingEmail(form.email);
+    router.push("/auth/check-email");
   }
 
   return (

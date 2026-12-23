@@ -1,16 +1,15 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { MailCheck } from "lucide-react";
 import { ResendVerification } from "@/components/auth/resend-verification";
+import { usePendingEmail } from "@/lib/auth/pending-email";
 
 export function CheckEmailClient() {
   const t = useTranslations("auth.checkEmailPage");
 
-  const searchParams = useSearchParams();
-  const email = searchParams.get("email") ?? "";
+  const email = usePendingEmail();
 
   return (
     <div className="flex flex-col items-center gap-5 text-center">

@@ -147,7 +147,9 @@ unverified and login on them returns `403 email_not_verified`).
 RegisterForm (client)
   → POST /api/auth/register (Next.js API route in src/app/api/auth/register/route.ts)
   → apiClient.POST("/api/auth/register") → invoice-api
-  → 201 → redirect to /auth/check-email?email=… (offers "resend", 60 s cooldown)
+  → 201 → redirect to /auth/check-email (offers "resend", 60 s cooldown);
+    the address travels in sessionStorage (src/lib/auth/pending-email.ts),
+    never in the URL
 ```
 
 No Prisma user creation. invoice-api owns the user store.
@@ -168,7 +170,7 @@ always present since Prompt 18c).
 | Reset password | `/reset-password?token=` | `POST /api/auth/reset-password` | `POST /auth/reset-password` |
 | Verify e-mail | `/verify-email?token=` | `POST /api/auth/verify-email` | `POST /auth/verify-email` |
 | Resend verification | (shared component) | `POST /api/auth/resend-verification` | `POST /auth/resend-verification` |
-| Check inbox (post-register) | `/auth/check-email?email=` | — | — |
+| Check inbox (post-register) | `/auth/check-email` | — | — |
 
 **Anti-enumeration:** the `forgot-password` and `resend-verification` proxy routes
 collapse every non-`429` outcome (including transport errors) to a generic
