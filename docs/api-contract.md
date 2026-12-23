@@ -182,7 +182,7 @@ PUT    /api/invoices/{id}               → Invoice     (Draft only — 409 othe
 POST   /api/invoices/{id}/finalize      → Invoice     (Draft only)
   body (OPTIONAL): { issueDate?: "YYYY-MM-DD" }
   Sets the legal Ausstellungsdatum: today by default, or the explicit issueDate
-  (400 if in the future). dueDate shifts to keep the draft's payment-term span
+  (400 if in the future or before the current year, Europe/Berlin). dueDate shifts to keep the draft's payment-term span
   (dueDate − issueDate, clamped to ≥ 0). The invoice-number year derives from
   the FINAL issueDate. Assigns the sequential number, snapshots isSmallBusiness
   (§ 19 → taxRate forced to 0), renders + archives the PDF, sets status
