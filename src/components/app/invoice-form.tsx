@@ -323,20 +323,6 @@ function InvoiceForm(props: Props) {
     return () => window.removeEventListener("beforeunload", handler);
   }, [isDirty]);
 
-  // Cmd/Ctrl+Enter → save as draft
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-        e.preventDefault();
-        handleSubmit((values) => onSubmit(values, "draft"))();
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-
   const onSubmit = useCallback(
     async (values: InvoiceFormValues, intent: "draft" | "finalize") => {
       const apiData = mapFormToApi(values, isSmallBusiness);
@@ -371,6 +357,19 @@ function InvoiceForm(props: Props) {
     [mode, invoice, isSmallBusiness, createInvoice, updateInvoice, finalizeInvoice, router, localePrefix, tf]
   );
 
+  // Cmd/Ctrl+Enter → save as draft, like the button: always the current
+  // onSubmit (it depends on the profile, which loads after the first render),
+  // and not while a save is running.
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        if (!isSubmitting) handleSubmit((values) => onSubmit(values, "draft"))();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [handleSubmit, onSubmit, isSubmitting]);
 
   const invoiceId = invoice?.id;
   const invNumber = invoice?.number;
