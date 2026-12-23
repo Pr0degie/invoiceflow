@@ -14,9 +14,9 @@ form is the same for a new invoice, so the field is there as well.
 
 **Checks.** tsc, lint, 42/42 tests and build green. Headless Chrome against a
 throwaway invoice-api: a `2025-xxx` invoice finalized from the form got today's
-date before and keeps its 2025 date now, through to the XML; the same for a
-`2026-xxx` invoice with the browser clock on 2027-01-15. 1440 and 375 px, light
-and dark, no console errors.
+date before; now it gets the 2025 date picked in the dialog, through to the XML.
+The same for a `2026-xxx` invoice with the browser clock on 2027-01-15. 1440 and
+375 px, light and dark, no console errors.
 
 **Known.** The form has its own "issue date" for the draft. The dialog does not
 take it over, it starts with today; the draft's date only sets the payment term.
