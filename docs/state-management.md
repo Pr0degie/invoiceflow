@@ -78,7 +78,7 @@ callers attach the token per-call via `bearerHeader(token)` (see `docs/auth.md`)
   any new form of that kind.
 - The auth forms (`src/components/auth/`) stay on plain `useState` with `zod`
   (Tobias, 2026-12-23).
-- Zod schemas in `src/lib/schemas/` (`auth.ts` for auth, `invoice-form.ts` for invoices).
+- Zod schemas in `src/lib/schemas/` (`auth.ts` for auth, `invoice-form.ts` for invoices, `settings.ts` for the settings tabs).
 - Inline errors under each field; `sonner` toast on unrecoverable submit error.
 - Do NOT use `react-hook-form` for simple 1–2 field forms; plain React state is fine.
 - Line items in the invoice form reorder via drag & drop (`@dnd-kit/core` +

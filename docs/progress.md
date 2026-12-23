@@ -4,6 +4,38 @@ Newest first. One entry per prompt/work package.
 
 ---
 
+## 2026-12-23 — Audit findings implemented
+
+**State.** Every decided and open finding of `docs/audit-2026-12-23.md` is done,
+one commit each, hash in the status column. Left: D-08 (is the product live?)
+and the new B-13 (greeting hydration).
+
+**Visible.** Sie form everywhere (D-06); Pro plan marked as planned with a
+disabled button, Free carries the primary button, no private mail address in the
+footer (T-10); hint and disabled "Finalize" without a phone number (B-02); field
+errors in the settings (B-08); own message after too many sign-in attempts
+(B-07); quantities with up to four decimals (B-06); no "Delete" on a reopened
+draft (B-09); issue date limited to the current year; calendar days without a
+time and correct in every time zone (B-10).
+
+**Not visible.** Ctrl+Enter uses the current profile (B-03), dashboard ranges
+are local days (B-04), the address for "check your inbox" travels in
+sessionStorage (B-11), one locale switch and locale-aware links everywhere
+(T-07), types from the completed spec (T-08), dead code and config removed
+(T-01 to T-06), es-toolkit 1.54.0 (B-01), Dependabot back.
+
+**Found on the way.** The password fields lost the focus after one character
+(B-12, fixed).
+
+**Checks.** tsc, lint, 40/40 tests and build green. Clicked through in headless
+Chrome at 1440 and 375 px against a throwaway invoice-api, standalone build, no
+console errors.
+
+**Note.** `allowedDevOrigins` is gone (T-04): opening `next dev` from a phone in
+the LAN needs the entry again, with the current address.
+
+---
+
 ## 2026-12-23 — Audit of both repos (no code changes)
 
 **Result.** `docs/audit-2026-12-23.md` here and
