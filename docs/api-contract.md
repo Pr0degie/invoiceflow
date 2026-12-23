@@ -89,7 +89,8 @@ backend normalizes against the allowlist, so an unexpected value is harmless.
 ### Password reset (new in Prompt 18a)
 
 1. `POST /forgot-password { email }` → **always** `200` with a generic message
-   (identical for known/unknown addresses — no enumeration, no timing tell). If
+   (identical for known/unknown addresses). The response time is close but not
+   equal: a known address costs one more database write (accepted, ADR 0006). If
    the account exists, an e-mail links to `{FRONTEND_BASE_URL}/{locale}/reset-password?token=…`.
 2. That page collects a new password and calls `POST /reset-password { token, newPassword }`
    → `204`. `newPassword` has the same rule as register (**min 8, max 128 chars** —
