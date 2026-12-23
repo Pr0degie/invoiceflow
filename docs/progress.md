@@ -4,6 +4,25 @@ Newest first. One entry per prompt/work package.
 
 ---
 
+## 2026-12-23 — Two decisions after the audit
+
+**Reopened invoice across the year change** (`e9359ce`, API: invoice-api
+`ffdb8e4`). The finalize dialog offers the year of the number for a reopened
+invoice, with its own hint. A first finalization still offers the current year
+only. The default stays today, and "Save & finalize" in the edit form has no
+date field, so it stamps today as before.
+
+**Dashboard greeting** (`9cec288`, B-13). It comes from the browser's clock
+only; the server leaves the line empty at its full height.
+
+**Checks.** tsc, lint, 42/42 tests and build green. Headless Chrome against a
+standalone build in UTC: React error 418 before in three of four time zones,
+none after. The dialog with the browser clock on 2027-01-15, and a `2025-xxx`
+invoice finalized again with its 2025 date through to the XML. 1440 and 375 px,
+light and dark, no console errors.
+
+---
+
 ## 2026-12-23 — Audit findings implemented
 
 **State.** Every decided and open finding of `docs/audit-2026-12-23.md` is done,
