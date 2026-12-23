@@ -505,7 +505,7 @@
         "title": "Rechnung festschreiben?",
         "description": "Die Rechnung erhält ihre fortlaufende Rechnungsnummer und kann danach nicht mehr geändert werden. Korrekturen sind nur per Stornorechnung möglich.",
         "issueDateLabel": "Ausstellungsdatum",
-        "issueDateHint": "Wird als offizielles Ausstellungsdatum festgeschrieben (Standard: heute, kein Datum in der Zukunft). Das Fälligkeitsdatum verschiebt sich entsprechend Ihrer Zahlungsfrist.",
+        "issueDateHint": "Wird als offizielles Ausstellungsdatum festgeschrieben (Standard: heute; möglich ist jeder Tag des laufenden Jahres bis heute). Das Fälligkeitsdatum verschiebt sich entsprechend Ihrer Zahlungsfrist.",
         "cancel": "Abbrechen",
         "confirm": "Festschreiben",
         "profileIncomplete": "Zum Festschreiben werden Ihre Steuerdaten benötigt (Adresse, Telefon sowie Steuernummer oder USt-IdNr.).",

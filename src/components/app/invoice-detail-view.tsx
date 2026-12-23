@@ -712,7 +712,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
               {t("form.finalize.description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {/* Ausstellungsdatum: today unless overridden (past dates only) */}
+          {/* Ausstellungsdatum: today unless overridden (current year, up to today) */}
           <div className="space-y-1.5">
             <Label htmlFor="finalize-issue-date">
               {t("form.finalize.issueDateLabel")}
@@ -720,6 +720,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
             <Input
               id="finalize-issue-date"
               type="date"
+              min={`${todayIso.slice(0, 4)}-01-01`}
               max={todayIso}
               value={finalizeIssueDate || todayIso}
               onChange={(e) => setFinalizeIssueDate(e.target.value)}
