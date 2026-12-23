@@ -614,6 +614,12 @@
         "error": "Absenderdaten konnten nicht gespeichert werden."
       },
       "demoAccountLocked": "Im Demo-Konto nicht möglich – diesen Zugang teilen sich alle.",
+      "errors": {
+        "tooLong": "Höchstens {max} Zeichen.",
+        "nameTooShort": "Mindestens 2 Zeichen.",
+        "addressTooLong": "Straße, PLZ, Ort und Land dürfen zusammen höchstens {max} Zeichen haben.",
+        "iban": "Ungültiges IBAN-Format"
+      },
       "security": {
         "title": "Passwort ändern",
         "description": "Verwenden Sie ein starkes, einzigartiges Passwort.",
@@ -674,10 +680,7 @@
         "save": "Speichern",
         "saving": "Wird gespeichert…",
         "saved": "Steuerdaten gespeichert",
-        "incompleteHint": "Steuerdaten unvollständig — Rechnungen können noch nicht festgeschrieben werden.",
-        "errors": {
-          "iban": "Ungültiges IBAN-Format"
-        }
+        "incompleteHint": "Steuerdaten unvollständig — Rechnungen können noch nicht festgeschrieben werden."
       }
     }
   }

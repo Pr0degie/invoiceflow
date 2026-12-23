@@ -614,6 +614,12 @@
         "error": "Could not save sender defaults."
       },
       "demoAccountLocked": "Not available in the demo account — everyone shares this login.",
+      "errors": {
+        "tooLong": "At most {max} characters.",
+        "nameTooShort": "At least 2 characters.",
+        "addressTooLong": "Street, postal code, city and country together may have at most {max} characters.",
+        "iban": "Invalid IBAN format"
+      },
       "security": {
         "title": "Change password",
         "description": "Use a strong, unique password.",
@@ -674,10 +680,7 @@
         "save": "Save",
         "saving": "Saving…",
         "saved": "Tax settings saved",
-        "incompleteHint": "Tax details incomplete — invoices cannot be finalized yet.",
-        "errors": {
-          "iban": "Invalid IBAN format"
-        }
+        "incompleteHint": "Tax details incomplete — invoices cannot be finalized yet."
       }
     }
   }

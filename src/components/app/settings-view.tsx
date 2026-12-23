@@ -25,6 +25,13 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { isTaxProfileComplete } from "@/lib/tax-profile";
 import {
+  composeSenderAddress,
+  profileSchema,
+  senderSchema,
+  taxSchema,
+  type TaxFormValues,
+} from "@/lib/schemas/settings";
+import {
   AlertDialog,
   AlertDialogCancel,
   AlertDialogContent,
@@ -43,37 +50,6 @@ type Tab = (typeof TABS)[number];
 function isValidTab(s: string | null): s is Tab {
   return TABS.includes(s as Tab);
 }
-
-// --- Schemas (module-level so they're not recreated on every render) ---
-
-const profileSchema = z.object({
-  name: z.string().min(1),
-});
-
-const senderSchema = z.object({
-  senderName: z.string(),
-});
-
-const taxSchema = z.object({
-  taxNumber: z.string(),
-  vatId: z.string(),
-  isSmallBusiness: z.boolean(),
-  street: z.string(),
-  postalCode: z.string(),
-  city: z.string(),
-  country: z.string(),
-  phone: z.string(),
-  iban: z
-    .string()
-    .refine(
-      (v) => v === "" || /^[A-Za-z]{2}[0-9]{2}[A-Za-z0-9 ]{10,34}$/.test(v.trim()),
-      { message: "iban" }
-    ),
-  bic: z.string(),
-  bankName: z.string(),
-});
-
-type TaxFormValues = z.infer<typeof taxSchema>;
 
 function taxDefaults(me?: {
   taxNumber?: string | null;
@@ -103,18 +79,18 @@ function taxDefaults(me?: {
   };
 }
 
-// The invoice sender-address prefill (DefaultSenderAddress) is derived from the
-// structured tax address so there's a single source of truth for the postal address.
-function composeSenderAddress(v: {
-  street: string;
-  postalCode: string;
-  city: string;
-  country: string;
-}): string {
-  const cityLine = `${v.postalCode} ${v.city}`.trim();
-  return [v.street.trim(), cityLine, v.country.trim()]
-    .filter((line) => line.length > 0)
-    .join("\n");
+type FieldProblem = { message?: string } | undefined;
+
+// The schemas report codes ("tooLong:50"), see src/lib/schemas/settings.ts
+function FieldError({ error }: { error: FieldProblem }) {
+  const t = useTranslations("app.settings.errors");
+  if (!error?.message) return null;
+  const [code, max] = error.message.split(":");
+  return (
+    <p className="mt-1 text-xs text-destructive">
+      {t(code as "tooLong", { max: Number(max) })}
+    </p>
+  );
 }
 
 // --- Tab: Profile ---
@@ -174,9 +150,7 @@ function ProfileTab() {
               {...register("name")}
               placeholder={t("profile.namePlaceholder")}
             />
-            {errors.name && (
-              <p className="mt-1 text-xs text-destructive">{errors.name.message}</p>
-            )}
+            <FieldError error={errors.name} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="profile-email">{t("profile.email")}</Label>
@@ -266,9 +240,7 @@ function SenderTab() {
               {...register("senderName")}
               placeholder={t("sender.namePlaceholder")}
             />
-            {errors.senderName && (
-              <p className="mt-1 text-xs text-destructive">{errors.senderName.message}</p>
-            )}
+            <FieldError error={errors.senderName} />
           </div>
           <p className="text-muted-foreground text-sm">{t("sender.addressHint")}</p>
         </CardContent>
@@ -314,19 +286,19 @@ function TaxTab() {
   async function onSubmit(values: TaxFormValues) {
     // "" clears a field on the backend; null would leave it unchanged
     await updateProfile.mutateAsync({
-      taxNumber: values.taxNumber.trim(),
-      vatId: values.vatId.trim(),
+      taxNumber: values.taxNumber,
+      vatId: values.vatId,
       isSmallBusiness: values.isSmallBusiness,
-      street: values.street.trim(),
-      postalCode: values.postalCode.trim(),
-      city: values.city.trim(),
-      country: values.country.trim(),
-      phone: values.phone.trim(),
+      street: values.street,
+      postalCode: values.postalCode,
+      city: values.city,
+      country: values.country,
+      phone: values.phone,
       // Keep the invoice sender-address prefill in sync with the structured address.
       defaultSenderAddress: composeSenderAddress(values),
-      iban: values.iban.trim(),
-      bic: values.bic.trim(),
-      bankName: values.bankName.trim(),
+      iban: values.iban,
+      bic: values.bic,
+      bankName: values.bankName,
     });
     reset(values);
     toast.success(t("tax.saved"));
@@ -370,10 +342,12 @@ function TaxTab() {
                 {...register("taxNumber")}
                 placeholder="143/262/12345"
               />
+              <FieldError error={errors.taxNumber} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="tax-vatid">{t("tax.vatId")}</Label>
               <Input id="tax-vatid" {...register("vatId")} placeholder="DE123456789" />
+              <FieldError error={errors.vatId} />
             </div>
           </div>
           <p className="text-xs text-muted-foreground">{t("tax.taxIdNote")}</p>
@@ -407,24 +381,29 @@ function TaxTab() {
           <div className="space-y-1.5">
             <Label htmlFor="tax-street">{t("tax.street")}</Label>
             <Input id="tax-street" {...register("street")} placeholder="Musterstraße 42" />
+            <FieldError error={errors.street} />
           </div>
           <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
             <div className="space-y-1.5">
               <Label htmlFor="tax-zip">{t("tax.postalCode")}</Label>
               <Input id="tax-zip" {...register("postalCode")} placeholder="80331" />
+              <FieldError error={errors.postalCode} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="tax-city">{t("tax.city")}</Label>
               <Input id="tax-city" {...register("city")} placeholder="München" />
+              <FieldError error={errors.city} />
             </div>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="tax-country">{t("tax.country")}</Label>
             <Input id="tax-country" {...register("country")} placeholder="Deutschland" />
+            <FieldError error={errors.country} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="tax-phone">{t("tax.phone")}</Label>
             <Input id="tax-phone" {...register("phone")} placeholder="+49 89 1234567" />
+            <FieldError error={errors.phone} />
           </div>
           <p className="text-muted-foreground text-xs">{t("tax.eRechnungHint")}</p>
         </CardContent>
@@ -439,18 +418,18 @@ function TaxTab() {
           <div className="space-y-1.5">
             <Label htmlFor="tax-iban">{t("tax.iban")}</Label>
             <Input id="tax-iban" {...register("iban")} placeholder="DE89 3704 0044 0532 0130 00" />
-            {errors.iban && (
-              <p className="mt-1 text-xs text-destructive">{t("tax.errors.iban")}</p>
-            )}
+            <FieldError error={errors.iban} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="tax-bic">{t("tax.bic")}</Label>
               <Input id="tax-bic" {...register("bic")} placeholder="COBADEFFXXX" />
+              <FieldError error={errors.bic} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="tax-bank">{t("tax.bankName")}</Label>
               <Input id="tax-bank" {...register("bankName")} placeholder="Commerzbank" />
+              <FieldError error={errors.bankName} />
             </div>
           </div>
         </CardContent>
@@ -475,8 +454,11 @@ function SecurityTab() {
     () =>
       z
         .object({
-          current: z.string().min(1),
-          newPassword: z.string().min(8, t("security.errors.passwordTooShort")),
+          current: z.string().min(1).max(128, t("errors.tooLong", { max: 128 })),
+          newPassword: z
+            .string()
+            .min(8, t("security.errors.passwordTooShort"))
+            .max(128, t("errors.tooLong", { max: 128 })),
           confirm: z.string().min(1),
         })
         .refine((d) => d.newPassword === d.confirm, {
