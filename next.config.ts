@@ -55,6 +55,9 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // No "X-Powered-By: Next.js" — nothing needs it, scanners use it.
   poweredByHeader: false,
+  // `next dev` would otherwise write an AGENTS.md into the repo root on every start.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   // NOTE: the former `/api/backend/:path*` rewrite is gone — the auth proxy
   // route handler in src/app/api/backend/[...path]/route.ts serves that path
   // now and injects the Authorization header server-side.
