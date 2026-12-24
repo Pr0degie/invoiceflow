@@ -4,6 +4,30 @@ Newest first. One entry per prompt/work package.
 
 ---
 
+## 2026-12-24 — Finalize dialog: proposed date, refused finalization
+
+**Proposed date** (`892c5ab`). From the form, the dialog starts with the form's
+issue date. In the detail view and the list menu it starts with the stored date
+of a reopened draft, for every other draft with today. Outside the allowed
+limits it is today everywhere. The hint no longer calls today the default.
+
+**Refused finalization** (`cd4bc35`). "New invoice" switches to the saved draft
+(`/app/invoices/{id}/edit`) when the finalization fails; a retry updates and
+finalizes that draft. "Finalize" is disabled while the date lies outside the
+limits or is incomplete, and the field and its hint turn red. For a number from
+before last year that also covers the years in between, which the API refuses.
+
+**Checks.** tsc, lint, 46/46 tests and build green. Headless Chrome against a
+throwaway invoice-api, with an unknown country code as the reason for the
+refusal: three tries left three invoices before, one now. A `2025-xxx` invoice
+finalized from the detail view kept its proposed 2025 date. 1440 and 375 px,
+light and dark; the only console message is the browser's own line for the 409.
+
+**Known.** The reason for a refusal comes from the API and is in English, in the
+German UI as well.
+
+---
+
 ## 2026-12-24 — Issue date for "Save & finalize"
 
 **Change** (`db124b8`). "Save & finalize" in the invoice form shows the same
