@@ -178,10 +178,14 @@ Overlap check ignores the invoice being updated.
 `quantity` is rounded to **0.01 h** (36 s). Reason: the PDF prints quantities
 as `0.##` while the line total uses the stored quantity — an unrounded
 `3.6833 h × 100 €` would print as `3,68 × 100,00 = 368,33 €`, visibly wrong
-arithmetic on a legal document. With 0.01 h the maximum deviation is 18 s per
-position, the exact duration is stated in the description, and 2-decimal hours
-are also what Tempo's reports display. This is display precision, not billing
-rounding (no rounding up to 15 minutes).
+arithmetic on a legal document. The exact duration is stated in the
+description, and 2-decimal hours are also what Tempo's reports display. This is
+display precision, not billing rounding (no rounding up to 15 minutes).
+
+Since 2026-12-24 the positions add up to the rounded total: the total is
+rounded first, each position is rounded down, and the spare hundredths go to the
+largest remainders (ties to the longest position). Before, 3 h 15 min over three
+tickets came out as 3.24 h. A position now deviates by less than 36 s.
 
 ### 4.5 Errors
 
