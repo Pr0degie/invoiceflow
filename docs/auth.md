@@ -22,11 +22,11 @@ exist. Client code talks to the API exclusively through the auth proxy at
 
 ```
 LoginForm (client)
-  → POST /api/auth/login (Next.js API route — handled by NextAuth)
+  → signIn("credentials") → POST /api/auth/callback/credentials (handled by NextAuth)
   → NextAuth Credentials.authorize()
       → apiClient.POST("/api/auth/login") → invoice-api
       → returns { token, refreshToken, expiresAt, user }
-  → stored in NextAuth signed httpOnly JWT cookie
+  → stored in NextAuth encrypted httpOnly JWT cookie
 ```
 
 ---
@@ -122,7 +122,7 @@ Three layers end a dead session instead of failing silently:
    `onError` (in `query-provider.tsx`) triggers the same signout on any
    `ApiError` with status 401. 401s are not retried.
 
-All three funnel through `signOutOnAuthError()`
+Both client layers funnel through `signOutOnAuthError()`
 (`src/lib/auth/sign-out-on-auth-error.ts`), which dedupes concurrent triggers.
 
 **Every sign-out revokes the refresh token** at invoice-api
@@ -166,10 +166,10 @@ always present since Prompt 18c).
 
 | Flow | Page | Proxy route | Backend endpoint |
 |---|---|---|---|
-| Forgot password | `/auth/forgot-password` | `POST /api/auth/forgot-password` | `POST /auth/forgot-password` |
-| Reset password | `/reset-password?token=` | `POST /api/auth/reset-password` | `POST /auth/reset-password` |
-| Verify e-mail | `/verify-email?token=` | `POST /api/auth/verify-email` | `POST /auth/verify-email` |
-| Resend verification | (shared component) | `POST /api/auth/resend-verification` | `POST /auth/resend-verification` |
+| Forgot password | `/auth/forgot-password` | `POST /api/auth/forgot-password` | `POST /api/auth/forgot-password` |
+| Reset password | `/reset-password?token=` | `POST /api/auth/reset-password` | `POST /api/auth/reset-password` |
+| Verify e-mail | `/verify-email?token=` | `POST /api/auth/verify-email` | `POST /api/auth/verify-email` |
+| Resend verification | (shared component) | `POST /api/auth/resend-verification` | `POST /api/auth/resend-verification` |
 | Check inbox (post-register) | `/auth/check-email` | — | — |
 
 **Anti-enumeration:** the `forgot-password` and `resend-verification` proxy routes
@@ -264,6 +264,7 @@ unconditionally, but it is server-side-only by convention now.
 session.user.id          // UUID from invoice-api
 session.user.email
 session.user.name
+session.user.role        // always "USER" — set by authorize(), the API has no roles
 session.error            // "RefreshAccessTokenError" | undefined
 // NO session.accessToken — the invoice-api JWT is server-only (auth proxy).
 ```

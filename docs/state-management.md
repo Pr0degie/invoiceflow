@@ -31,6 +31,7 @@ export const queryKeys = {
 | Invoice list | 30 s |
 | Single invoice | 10 s |
 | Stats | 60 s |
+| Current user (`me`) | 60 s |
 
 ### Mutations
 
@@ -55,6 +56,9 @@ Available hooks:
 - `useDeleteInvoice()` — mutation (drafts only; reopened drafts with a number → 409)
 - `useDownloadInvoicePdf()` — mutation (triggers browser download)
 - `useDownloadInvoiceXml()` — mutation (downloads the E-Rechnung XML; finalized invoices only)
+- `useMe()` — the signed-in user's profile
+- `useUpdateProfile()` — mutation (PATCH `/me`)
+- `useChangePassword()`, `useDeleteAccount()` — mutations (403 on the demo account)
 
 Related, not a query hook: `useInvoicePdfPreview()`
 (`src/components/app/invoice-pdf-preview.tsx`) — in-app PDF preview; same

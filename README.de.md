@@ -62,10 +62,11 @@ generiert — keine manuelle Schema-Synchronisation.
 | Dashboard (KPIs, Umsatz-Chart) | ✅ Fertig |
 | Rechnungsliste (Filter, PDF-Download) | ✅ Fertig |
 | Rechnungs-Detail + Status-Flow (Entwurf → Festschreiben → Bezahlt / Storno) | ✅ Fertig |
+| Rechnungs-Formular (erstellen/bearbeiten, Leistungsdatum/-zeitraum) | ✅ Fertig |
+| Festschreiben (fortlaufende Rechnungsnummern, Storno, PDF-Archivierung) | ✅ Fertig |
 | Entsperren vor Versand (auditierte GoBD-Ausnahme, Nummer bleibt erhalten) | ✅ Fertig |
 | E-Rechnung (XRechnung 3.0 / EN 16931 CII-XML, beim Festschreiben archiviert) | ✅ Fertig |
-| Rechnungs-Formular (erstellen/bearbeiten, Leistungsdatum/-zeitraum) | ✅ Fertig |
-| Einstellungen (inkl. Steuern & Rechnungsdaten, § 19 UStG) | ✅ Fertig |
+| Einstellungen (Profil + Steuern & Rechnungsdaten, § 19 UStG) | ✅ Fertig |
 | Production-Deployment | ⏳ Geplant |
 
 ## Tech Stack

@@ -60,12 +60,12 @@ schema synchronization.
 | App shell (sidebar + topbar) | ✅ Done |
 | Dashboard (KPIs, revenue chart) | ✅ Done |
 | Invoice list (filters, PDF download) | ✅ Done |
-| Invoice detail + status flow | ✅ Done |
-| Invoice create/edit form | ✅ Done |
+| Invoice detail + status flow (draft → finalized → paid / cancelled) | ✅ Done |
+| Invoice create/edit form (service date or period) | ✅ Done |
 | Finalization (sequential invoice numbering, Storno, PDF archiving) | ✅ Done |
 | Reopen before dispatch (audited GoBD exception, number retained) | ✅ Done |
 | E-Rechnung (XRechnung 3.0 / EN 16931 CII XML, archived at finalization) | ✅ Done |
-| Settings (profile + tax & invoicing data) | ✅ Done |
+| Settings (profile + tax & invoicing data, § 19 UStG) | ✅ Done |
 | Production deployment | ⏳ Planned |
 
 ## Tech Stack
@@ -165,10 +165,10 @@ invoiceflow/
 ## Built with intention
 
 The codebase is built using a structured prompt-driven workflow with Claude Code,
-where each major area (auth, dashboard, invoice flow) has a corresponding spec
-in `invoiceflow-pack-en/prompts/` (kept locally alongside the code). Specs are useful both as a
-working document during development and as a record of decisions for anyone
-reading the repo afterward.
+where each subsystem (auth, API contract, state management, i18n) has a
+corresponding document in `docs/`. The docs are versioned alongside the code —
+useful both as a working document during development and as a record of decisions
+for anyone reading the repo afterward.
 
 ## License
 

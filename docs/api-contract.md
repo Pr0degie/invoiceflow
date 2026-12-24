@@ -22,7 +22,8 @@ Backend: `invoice-api` (ASP.NET Core 10). Separate repo at `../invoice-api/`.
 
 ## Authentication
 
-All endpoints except `/api/auth/*` and `/health` require:
+All endpoints except `/health` and the anonymous ones under `/api/auth/*` require
+the header below. `/api/auth/me` and `/api/auth/change-password` are not anonymous:
 ```
 Authorization: Bearer <jwt>
 ```
