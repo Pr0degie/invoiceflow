@@ -6,7 +6,7 @@ Newest first. One entry per prompt/work package.
 
 ## 2026-12-24 — Refusals in the user's language
 
-**Change.** When invoice-api refuses to finalize, reopen or cancel, the toast
+**Change** (`077b990`). When invoice-api refuses to finalize, reopen or cancel, the toast
 shows the reason in the UI language instead of the API's English sentence. The
 API names it in a new `code` field (invoice-api `769f7ae`); the 16 texts are in
 `invoices.refusals`. This replaces the decision on audit T-09 for these three
