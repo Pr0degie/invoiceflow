@@ -14,7 +14,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { isoDateFromToday, issueDateRange, proposedIssueDate } from "@/lib/dates";
+import {
+  isIssueDateAllowed,
+  isoDateFromToday,
+  issueDateRange,
+  proposedIssueDate,
+} from "@/lib/dates";
+import { cn } from "@/lib/utils";
 
 interface FinalizeInvoiceDialogProps {
   open: boolean;
@@ -62,6 +68,7 @@ function FinalizeDialogBody({
 >) {
   const t = useTranslations("invoices.form.finalize");
   const inputId = useId();
+  const hintId = useId();
   // Ausstellungsdatum: any day of the current year up to today, for a reopened
   // invoice also of the year of its number
   const today = isoDateFromToday();
@@ -69,6 +76,9 @@ function FinalizeDialogBody({
   const [issueDate, setIssueDate] = useState(() =>
     proposedIssueDate(suggestedIssueDate, invoiceNumber, today)
   );
+  // min/max only bind the picker. A typed date can lie outside, and the field is
+  // empty while a typed date is incomplete.
+  const allowed = isIssueDateAllowed(issueDate, invoiceNumber, today);
 
   return (
     <>
@@ -84,9 +94,17 @@ function FinalizeDialogBody({
           min={min}
           max={today}
           value={issueDate}
-          onChange={(e) => setIssueDate(e.target.value || today)}
+          onChange={(e) => setIssueDate(e.target.value)}
+          aria-invalid={!allowed}
+          aria-describedby={hintId}
         />
-        <p className="text-xs text-muted-foreground">
+        <p
+          id={hintId}
+          className={cn(
+            "text-xs",
+            allowed ? "text-muted-foreground" : "text-destructive"
+          )}
+        >
           {numberYear
             ? t("issueDateHintReopened", { year: numberYear })
             : t("issueDateHint")}
@@ -95,6 +113,7 @@ function FinalizeDialogBody({
       <AlertDialogFooter>
         <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
         <AlertDialogAction
+          disabled={!allowed}
           onClick={() => onConfirm(issueDate === today ? undefined : issueDate)}
         >
           {t("confirm")}

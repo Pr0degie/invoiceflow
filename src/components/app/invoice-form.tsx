@@ -249,6 +249,10 @@ function InvoiceForm(props: Props) {
   // Values validated by "Save & finalize" and awaiting dialog confirmation
   const [pendingFinalize, setPendingFinalize] = useState<InvoiceFormValues | null>(null);
 
+  // The draft every save goes to. On "New invoice" there is none until a save
+  // whose finalization was refused; from then on that draft is updated.
+  const [draftId, setDraftId] = useState(invoice?.id);
+
   const isSubmitting =
     createInvoice.isPending ||
     updateInvoice.isPending ||
@@ -326,38 +330,38 @@ function InvoiceForm(props: Props) {
       finalIssueDate?: string
     ) => {
       const apiData = mapFormToApi(values, isSmallBusiness);
+      let savedId: string | undefined;
 
       try {
-        let created: Invoice;
-
-        if (mode === "create") {
-          created = await createInvoice.mutateAsync(apiData);
-        } else {
-          created = await updateInvoice.mutateAsync({
-            id: invoice!.id!,
-            data: apiData,
-          });
-        }
+        const saved = draftId
+          ? await updateInvoice.mutateAsync({ id: draftId, data: apiData })
+          : await createInvoice.mutateAsync(apiData);
+        savedId = saved.id!;
 
         if (intent === "finalize") {
           // The date from the dialog, not the draft's own values.issueDate
           const finalized = await finalizeInvoice.mutateAsync({
-            id: created.id!,
+            id: savedId,
             issueDate: finalIssueDate,
           });
           toast.success(tf("success.finalized", { number: finalized.number ?? "" }));
         } else {
-          toast.success(
-            mode === "create" ? tf("success.created") : tf("success.updated")
-          );
+          toast.success(draftId ? tf("success.updated") : tf("success.created"));
         }
 
-        router.push(`/app/invoices/${created.id}`);
+        router.push(`/app/invoices/${savedId}`);
       } catch {
         // toast already shown by the mutation's onError
+        if (!draftId && savedId) {
+          // Saved, but not finalized: go on with this draft, or every retry
+          // would create another one. The id covers a retry before the edit
+          // page has replaced this form.
+          setDraftId(savedId);
+          router.replace(`/app/invoices/${savedId}/edit`);
+        }
       }
     },
-    [mode, invoice, isSmallBusiness, createInvoice, updateInvoice, finalizeInvoice, router, tf]
+    [draftId, isSmallBusiness, createInvoice, updateInvoice, finalizeInvoice, router, tf]
   );
 
   // Cmd/Ctrl+Enter → save as draft, like the button: always the current

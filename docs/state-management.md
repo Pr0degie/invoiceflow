@@ -71,7 +71,12 @@ Which date the dialog proposes (Tobias, 2026-12-24): from the form, the form's
 issue date; in the detail view and the list menu, the stored issue date of a
 reopened draft (one that owns a number). Outside the allowed limits, and for
 every other draft in those two places, it proposes today. The limits live in
-`src/lib/dates.ts`.
+`src/lib/dates.ts`; "Finalize" is disabled while the date lies outside them, also
+for a typed or incomplete one.
+
+"New invoice" saves the draft first and finalizes it second. When the
+finalization fails, the form switches to that draft (`/app/invoices/{id}/edit`),
+so a retry updates and finalizes it instead of creating another one.
 
 ### API client
 
