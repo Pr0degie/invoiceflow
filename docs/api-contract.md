@@ -376,6 +376,32 @@ stable code where the client has to branch on it: `email_not_verified`,
 `demo_account_readonly`, `invalid_or_expired_token`, `invalid_current_password`,
 `validation_failed`. Match on the codes only; sentences may be reworded.
 
+A refusal of `/finalize`, `/reopen` or `/cancel` keeps its sentence and names
+the reason in a second field, `{ "error": "<sentence>", "code": "<reason>" }`.
+The frontend shows its own text for it (`src/lib/api/refusals.ts`,
+`invoices.refusals` in `messages/`). Every other error has no `code`; an unknown
+one falls back to the sentence.
+
+| `code` | Status | Call |
+|---|---|---|
+| `issue_date_in_future` | 400 | finalize |
+| `issue_date_not_in_current_year` | 400 | finalize |
+| `issue_date_not_in_number_year` (reopened invoice) | 400 | finalize |
+| `service_date_missing` | 409 | finalize |
+| `sender_profile_incomplete` | 409 | finalize |
+| `recipient_incomplete` | 409 | finalize |
+| `sender_country_unknown` | 409 | finalize |
+| `recipient_country_unknown` | 409 | finalize |
+| `invoice_not_draft` | 409 | finalize |
+| `invoice_already_draft` | 400 | reopen |
+| `invoice_not_reopenable` (Paid, Cancelled) | 409 | reopen |
+| `cancellation_not_reopenable` | 409 | reopen |
+| `invoice_paid` | 409 | cancel |
+| `invoice_not_finalized` | 409 | cancel |
+| `invoice_already_cancelled` (lost a race) | 409 | cancel |
+| `cancellation_not_cancellable` | 409 | cancel |
+
+
 | Status | When | `error` |
 |---|---|---|
 | `400` | rule violated in the service layer | sentence, or `invalid_or_expired_token` / `invalid_current_password` |

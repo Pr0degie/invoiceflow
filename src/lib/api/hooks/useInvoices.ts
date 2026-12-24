@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { queryKeys, type InvoiceListFilters } from "@/lib/api/query-keys";
+import { refusalCode } from "@/lib/api/refusals";
 import type { components } from "@/lib/api/schema";
 
 type Invoice = components["schemas"]["InvoiceResponse"];
@@ -32,6 +33,17 @@ function throwOnError(
 // Fallback texts for failed mutations, in the user's language.
 function useErrorMessages() {
   return useTranslations("invoices.mutationErrors");
+}
+
+// Why the server refused, in the user's language. An error without a known code
+// keeps the server's English sentence.
+function useRefusalText() {
+  const t = useTranslations("invoices.refusals");
+  return (err: unknown): string | undefined => {
+    if (!(err instanceof ApiError)) return undefined;
+    const code = refusalCode(err.body);
+    return code ? t(code) : (err.body as { error?: string } | null)?.error;
+  };
 }
 
 // GET /api/invoices is paginated server-side (pageSize max 100, no total
@@ -147,6 +159,7 @@ export function useUpdateInvoiceStatus() {
 // its PDF — no optimistic update, the server response is the source of truth.
 export function useFinalizeInvoice() {
   const tErr = useErrorMessages();
+  const refusalText = useRefusalText();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -168,9 +181,7 @@ export function useFinalizeInvoice() {
     onError: (err) => {
       // 409 carries an actionable reason (incomplete tax profile, missing
       // service date) — surface it instead of a generic line.
-      const body =
-        err instanceof ApiError ? (err.body as { error?: string } | null) : null;
-      toast.error(body?.error ?? tErr("finalize"));
+      toast.error(refusalText(err) ?? tErr("finalize"));
     },
   });
 }
@@ -180,6 +191,7 @@ export function useFinalizeInvoice() {
 // reuses it. No optimistic update: the server enforces the guards (400/409).
 export function useReopenInvoice() {
   const tErr = useErrorMessages();
+  const refusalText = useRefusalText();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -196,9 +208,7 @@ export function useReopenInvoice() {
       queryClient.invalidateQueries({ queryKey: ["stats"] });
     },
     onError: (err) => {
-      const body =
-        err instanceof ApiError ? (err.body as { error?: string } | null) : null;
-      toast.error(body?.error ?? tErr("reopen"));
+      toast.error(refusalText(err) ?? tErr("reopen"));
     },
   });
 }
@@ -207,6 +217,7 @@ export function useReopenInvoice() {
 // Cancelled. Returns the Stornorechnung.
 export function useCancelInvoice() {
   const tErr = useErrorMessages();
+  const refusalText = useRefusalText();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -223,9 +234,7 @@ export function useCancelInvoice() {
       queryClient.invalidateQueries({ queryKey: ["stats"] });
     },
     onError: (err) => {
-      const body =
-        err instanceof ApiError ? (err.body as { error?: string } | null) : null;
-      toast.error(body?.error ?? tErr("cancel"));
+      toast.error(refusalText(err) ?? tErr("cancel"));
     },
   });
 }

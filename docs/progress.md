@@ -4,6 +4,24 @@ Newest first. One entry per prompt/work package.
 
 ---
 
+## 2026-12-24 — Refusals in the user's language
+
+**Change.** When invoice-api refuses to finalize, reopen or cancel, the toast
+shows the reason in the UI language instead of the API's English sentence. The
+API names it in a new `code` field (invoice-api `769f7ae`); the 16 texts are in
+`invoices.refusals`. This replaces the decision on audit T-09 for these three
+toasts. An error without a known code (rate limit, 500, an older backend) still
+shows the sentence.
+
+**Spec.** `openapi.json` regenerated from the running backend. Besides `code` it
+corrects the minimum of a line item's `quantity`: 0.001, the file said 1.
+
+**Checks.** tsc, lint, 49/49 tests and build green. All 16 codes seen from a
+throwaway invoice-api. Headless Chrome: refused finalize in de and en, refused
+reopen and cancel in de; 1440 and 375 px, light and dark.
+
+---
+
 ## 2026-12-24 — Finalize dialog: proposed date, refused finalization
 
 **Proposed date** (`892c5ab`). From the form, the dialog starts with the form's
@@ -24,7 +42,7 @@ finalized from the detail view kept its proposed 2025 date. 1440 and 375 px,
 light and dark; the only console message is the browser's own line for the 409.
 
 **Known.** The reason for a refusal comes from the API and is in English, in the
-German UI as well.
+German UI as well. (Solved the same day, see the entry above.)
 
 ---
 

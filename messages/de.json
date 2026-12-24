@@ -528,6 +528,24 @@
       "downloadPdf": "PDF konnte nicht heruntergeladen werden.",
       "downloadXml": "E-Rechnung (XML) konnte nicht heruntergeladen werden."
     },
+    "refusals": {
+      "issue_date_in_future": "Das Ausstellungsdatum darf nicht in der Zukunft liegen.",
+      "issue_date_not_in_current_year": "Das Ausstellungsdatum muss im laufenden Jahr liegen.",
+      "issue_date_not_in_number_year": "Das Ausstellungsdatum muss im laufenden Jahr oder im Jahr der Rechnungsnummer liegen.",
+      "service_date_missing": "Zum Festschreiben fehlt das Leistungsdatum oder der Leistungszeitraum (§ 14 Abs. 4 UStG).",
+      "sender_profile_incomplete": "Zum Festschreiben werden Ihre Steuerdaten benötigt (Adresse, Telefon sowie Steuernummer oder USt-IdNr.). Bitte ergänzen Sie sie in den Einstellungen.",
+      "recipient_incomplete": "Für die E-Rechnung fehlen Angaben zum Empfänger. Nötig sind Straße, PLZ, Ort und E-Mail-Adresse.",
+      "sender_country_unknown": "Das Land in Ihren Steuerdaten ist unbekannt. Bitte tragen Sie in den Einstellungen den zweistelligen ISO-Code ein (z. B. FR).",
+      "recipient_country_unknown": "Der Ländercode des Empfängers ist unbekannt. Bitte verwenden Sie den zweistelligen ISO-Code (z. B. GB).",
+      "invoice_not_draft": "Nur Entwürfe können festgeschrieben werden.",
+      "invoice_already_draft": "Die Rechnung ist bereits ein Entwurf.",
+      "invoice_not_reopenable": "Bezahlte oder stornierte Rechnungen können nicht entsperrt werden. Korrekturen sind nur per Stornorechnung und neuer Rechnung möglich.",
+      "cancellation_not_reopenable": "Stornorechnungen können nicht entsperrt werden.",
+      "invoice_paid": "Bezahlte Rechnungen müssen vor dem Stornieren als unbezahlt markiert werden.",
+      "invoice_not_finalized": "Nur festgeschriebene Rechnungen können storniert werden.",
+      "invoice_already_cancelled": "Diese Rechnung wurde bereits storniert.",
+      "cancellation_not_cancellable": "Eine Stornorechnung kann nicht storniert werden."
+    },
     "reopen": {
       "title": "Rechnung {number} entsperren?",
       "description": "Damit wird die Festschreibung (GoBD) aufgehoben: Die Rechnung wird wieder zum Entwurf und ist bearbeitbar. Sie behält ihre Rechnungsnummer — beim erneuten Festschreiben wird dieselbe Nummer wiederverwendet und das archivierte PDF ersetzt. Das Entsperren wird im Prüfprotokoll festgehalten.",

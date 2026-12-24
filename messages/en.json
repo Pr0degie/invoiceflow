@@ -528,6 +528,24 @@
       "downloadPdf": "PDF could not be downloaded.",
       "downloadXml": "E-Rechnung (XML) could not be downloaded."
     },
+    "refusals": {
+      "issue_date_in_future": "The issue date must not be in the future.",
+      "issue_date_not_in_current_year": "The issue date must be in the current year.",
+      "issue_date_not_in_number_year": "The issue date must be in the current year or in the year of the invoice number.",
+      "service_date_missing": "Finalizing requires a service date or service period (§ 14 Abs. 4 UStG).",
+      "sender_profile_incomplete": "Finalizing requires your tax details (address, phone, and tax number or VAT ID). Please complete them in the settings.",
+      "recipient_incomplete": "The E-Rechnung needs more recipient details: street, postal code, city and email address are required.",
+      "sender_country_unknown": "The country in your tax details is unknown. Please enter the two-letter ISO code in the settings (e.g. FR).",
+      "recipient_country_unknown": "The recipient's country code is unknown. Please use the two-letter ISO code (e.g. GB).",
+      "invoice_not_draft": "Only draft invoices can be finalized.",
+      "invoice_already_draft": "The invoice is already a draft.",
+      "invoice_not_reopenable": "Paid or cancelled invoices cannot be reopened. Corrections require a cancellation invoice (Storno) and a new invoice.",
+      "cancellation_not_reopenable": "Cancellation invoices cannot be reopened.",
+      "invoice_paid": "Paid invoices must be marked as unpaid before they can be cancelled.",
+      "invoice_not_finalized": "Only finalized invoices can be cancelled.",
+      "invoice_already_cancelled": "This invoice has already been cancelled.",
+      "cancellation_not_cancellable": "A cancellation invoice cannot be cancelled."
+    },
     "reopen": {
       "title": "Reopen invoice {number}?",
       "description": "This lifts the legal fixation (GoBD): the invoice returns to draft and becomes editable again. It keeps its invoice number — finalizing it again reuses the same number and replaces the archived PDF. The reopening is recorded in the audit trail.",

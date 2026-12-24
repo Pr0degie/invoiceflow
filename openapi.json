@@ -1474,7 +1474,7 @@
           },
           "quantity": {
             "maximum": 1000000,
-            "minimum": 1,
+            "minimum": 0.001,
             "type": "number",
             "format": "double"
           },
@@ -1499,6 +1499,10 @@
         "type": "object",
         "properties": {
           "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
             "type": "string",
             "nullable": true
           }

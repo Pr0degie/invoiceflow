@@ -109,6 +109,7 @@ callers attach the token per-call via `bearerHeader(token)` (see `docs/auth.md`)
 
 `src/lib/api/errors.ts` exports `ApiError` with `.isUnauthorized`, `.isConflict`, `.isNotFound`.
 409 Conflict = lifecycle violation — delete/edit of a non-draft, a disallowed status transition, finalizing with an incomplete tax profile or missing service date/period, or cancelling an invoice that isn't Finalized → show the action-specific message (e.g. "Only draft invoices can be deleted.").
+Finalize, reopen and cancel show why the API refused: its `code` picks the text under `invoices.refusals` (`src/lib/api/refusals.ts`). An error without a known code shows the API's English sentence.
 Global unexpected errors → `sonner` toast with generic message.
 
 ---
