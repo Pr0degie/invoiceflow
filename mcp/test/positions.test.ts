@@ -21,6 +21,14 @@ test("one line item per position with Tempo-exact hours", () => {
   ]);
 });
 
+test("quantities add up to the rounded total, spare hundredths go to the longest position", () => {
+  const items = buildLineItems(
+    [w(1, 10, "2026-12-02", 6420), w(2, 11, "2026-12-05", 480), w(3, 12, "2026-12-05", 4800)], // 3 h 15 min
+    [10, 11, 12].map((id) => ({ issueIds: [id], description: `ABC-${id}`, unitPrice: 19 })),
+  );
+  assert.deepEqual(items.map((i) => i.quantity), [1.79, 0.13, 1.33]);
+});
+
 test("strips an existing duration suffix before appending the fresh one (review focus)", () => {
   const items = buildLineItems([w(1, 10, "2026-07-06", 13260)], [{ issueIds: [10], description: "ABC-1 Feature (3 h 50 min)", unitPrice: 100 }]);
   assert.equal(items[0].description, "ABC-1 Feature (3 h 41 min)");

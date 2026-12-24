@@ -17,7 +17,7 @@ under GoBD) stays a human step in the web UI.
 | `get_profile` | Sender profile + fields missing for finalization |
 | `list_invoices` / `get_invoice` | Read invoices (all pages) |
 | `get_worklogs` | Tempo worklogs per issue / day / ISO week, weekly-cap flag |
-| `create_draft_invoice` / `update_draft_invoice` | Draft from Tempo hours (`n h × rate`, 0.01 h precision) |
+| `create_draft_invoice` / `update_draft_invoice` | Draft from Tempo hours (`n h × rate`, 0.01 h precision, positions add up to the rounded total) |
 | `save_invoice_pdf` | Download the (watermarked) PDF |
 
 ## Setup

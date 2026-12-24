@@ -5,6 +5,19 @@ export function secondsToQuantity(seconds: number): number {
   return Math.round(seconds / 36) / 100;
 }
 
+/**
+ * Like secondsToQuantity per entry, but the quantities add up to the rounded total:
+ * the hundredths lost to rounding go to the largest remainders, ties to the longest entry.
+ */
+export function secondsToQuantities(seconds: number[]): number[] {
+  const hundredths = seconds.map((s) => Math.floor(s / 36));
+  const total = Math.round(seconds.reduce((sum, s) => sum + s, 0) / 36);
+  const missing = total - hundredths.reduce((sum, h) => sum + h, 0);
+  const order = seconds.map((_, i) => i).sort((a, b) => (seconds[b] % 36) - (seconds[a] % 36) || seconds[b] - seconds[a] || a - b);
+  for (const i of order.slice(0, missing)) hundredths[i] += 1;
+  return hundredths.map((h) => h / 100);
+}
+
 /** "3 h 41 min", "45 min", "2 h", "< 1 min" — rounded to the nearest minute. */
 export function formatDuration(seconds: number): string {
   const totalMinutes = Math.round(seconds / 60);

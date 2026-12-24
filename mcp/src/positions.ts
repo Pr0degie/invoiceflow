@@ -1,4 +1,4 @@
-import { formatDuration, secondsToQuantity } from "./format.ts";
+import { formatDuration, secondsToQuantities } from "./format.ts";
 import type { Worklog } from "./worklogs.ts";
 
 export interface PositionInput { issueIds: number[]; description: string; unitPrice: number }
@@ -42,10 +42,13 @@ export function buildLineItems(worklogs: Worklog[], positions: PositionInput[], 
   const unassigned = [...secondsByIssue.keys()].filter((id) => !claimed.has(id)).sort((a, b) => a - b);
   if (unassigned.length > 0) problems.push(`Issue ids with logged time in the period but in no position or exclude: ${unassigned.join(", ")}`);
 
+  const secondsByPosition = positions.map((p) => p.issueIds.reduce((sum, id) => sum + (secondsByIssue.get(id) ?? 0), 0));
+  const quantities = secondsToQuantities(secondsByPosition);
+
   const items = positions.map((p, i): LineItemDraft => {
     const description = p.description.trim().replace(DURATION_SUFFIX_RE, "");
-    const seconds = p.issueIds.reduce((sum, id) => sum + (secondsByIssue.get(id) ?? 0), 0);
-    const quantity = secondsToQuantity(seconds);
+    const seconds = secondsByPosition[i];
+    const quantity = quantities[i];
     if (seconds === 0) problems.push(`Position ${i + 1} ("${description}") has no logged time in the period`);
     else if (quantity === 0) problems.push(`Position ${i + 1} ("${description}") has only ${seconds} s — below 0.01 h; merge it into another position`);
     return { description: `${description} (${formatDuration(seconds)})`, quantity, unit: "h", unitPrice: p.unitPrice, displayMode: "AsEntered", seconds };
