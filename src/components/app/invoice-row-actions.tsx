@@ -37,6 +37,7 @@ import {
   useFinalizeInvoice,
   useCancelInvoice,
 } from "@/lib/api/hooks/useInvoices";
+import { reopenedIssueDate } from "@/lib/dates";
 import { FinalizeInvoiceDialog } from "./finalize-invoice-dialog";
 import { useInvoicePdfPreview } from "./invoice-pdf-preview";
 import type { components } from "@/lib/api/schema";
@@ -183,6 +184,7 @@ export function InvoiceRowActions({ invoice }: InvoiceRowActionsProps) {
         open={finalizeOpen}
         onOpenChange={setFinalizeOpen}
         invoiceNumber={invoice.number}
+        suggestedIssueDate={reopenedIssueDate(invoice)}
         onConfirm={handleFinalize}
       />
 

@@ -465,6 +465,7 @@ function InvoiceForm(props: Props) {
         open={!!pendingFinalize}
         onOpenChange={(open) => !open && setPendingFinalize(null)}
         invoiceNumber={invNumber}
+        suggestedIssueDate={pendingFinalize?.issueDate}
         onConfirm={(issueDate) => {
           const values = pendingFinalize;
           setPendingFinalize(null);

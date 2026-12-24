@@ -67,6 +67,12 @@ issue-date field for the detail view, the list's row menu and "Save & finalize"
 in the invoice form. In the form, the draft's own `issueDate` is saved with the
 draft; the date from the dialog is the one that goes to `/finalize`.
 
+Which date the dialog proposes (Tobias, 2026-12-24): from the form, the form's
+issue date; in the detail view and the list menu, the stored issue date of a
+reopened draft (one that owns a number). Outside the allowed limits, and for
+every other draft in those two places, it proposes today. The limits live in
+`src/lib/dates.ts`.
+
 ### API client
 
 `src/lib/api/client.ts` — typed with `openapi-fetch` against generated `schema.d.ts`.

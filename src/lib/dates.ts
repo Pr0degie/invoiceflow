@@ -52,6 +52,45 @@ export function issueDateRange(
   return { min: `${numberYear ?? currentYear}-01-01`, numberYear };
 }
 
+/**
+ * Whether the API accepts `date` for finalizing: a day of the current year up to
+ * today, for a reopened invoice also a day in the year of its number. Stricter
+ * than `issueDateRange`, whose span can include years in between.
+ */
+export function isIssueDateAllowed(
+  date: string,
+  invoiceNumber: string | null | undefined,
+  today: string
+): boolean {
+  if (!isDateOnly(date) || date > today) return false;
+  const year = date.slice(0, 4);
+  return (
+    year === today.slice(0, 4) ||
+    year === issueDateRange(invoiceNumber, today).numberYear
+  );
+}
+
+/** What the finalize dialog starts with: `date` if it is allowed, otherwise today. */
+export function proposedIssueDate(
+  date: string | null | undefined,
+  invoiceNumber: string | null | undefined,
+  today: string
+): string {
+  return date && isIssueDateAllowed(date, invoiceNumber, today) ? date : today;
+}
+
+/**
+ * The stored issue date the detail view and the list menu hand to the finalize
+ * dialog: only a reopened draft, the one kind that owns a number, brings it
+ * along. Any other draft gets today there.
+ */
+export function reopenedIssueDate(invoice: {
+  number?: string | null;
+  issueDate?: string;
+}): string | undefined {
+  return invoice.number ? invoice.issueDate : undefined;
+}
+
 /** Whether an API value is a calendar day ("2026-12-08") rather than a timestamp. */
 export function isDateOnly(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value);

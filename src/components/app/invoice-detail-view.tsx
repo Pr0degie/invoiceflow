@@ -68,7 +68,7 @@ import { useInvoicePdfPreview } from "./invoice-pdf-preview";
 import { useMe } from "@/lib/api/hooks/useMe";
 import { isTaxProfileComplete } from "@/lib/tax-profile";
 import { useFormatCurrency, useFormatDate } from "@/lib/i18n/formatters";
-import { isDateOnly, parseApiDate } from "@/lib/dates";
+import { isDateOnly, parseApiDate, reopenedIssueDate } from "@/lib/dates";
 import { ApiError } from "@/lib/api/errors";
 import type { components } from "@/lib/api/schema";
 import { toast } from "sonner";
@@ -703,6 +703,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
         open={finalizeOpen}
         onOpenChange={setFinalizeOpen}
         invoiceNumber={invoice.number}
+        suggestedIssueDate={reopenedIssueDate(invoice)}
         onConfirm={handleFinalize}
       />
 
